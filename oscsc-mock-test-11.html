@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gyana Education Service – OSCSC Accounts Executive Recruitment 2026 – Online CBT Mock Test-11 (TCS pattern)">
+<title>OSCSC Accounts Executive 2026 – Mock Test-11 | Gyana Education Service</title>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: TCS iON-style exam console — header strip, question pane left, palette right; light-only by design (mirrors the real exam screen) */
+:root{
+  --ink:#1b2430; --muted:#5d6b7c; --line:#cfd8e3; --paper:#ffffff; --wash:#eef3f8;
+  --brand:#0b4f8a; --brand-2:#1167b1; --brand-ink:#ffffff; --head:#e9eef4;
+  --ans:#2e9e3f; --nans:#e2502b; --nv:#e3e6ea; --nv-b:#b9c1cb; --mark:#6a3fb5; --gold:#f4b400;
+  --ok:#1f8a3b; --ok-wash:#e5f5e8; --bad:#c8352a; --bad-wash:#fdeceb; --info-wash:#fff8e1;
+  --f:Arial, "Helvetica Neue", Helvetica, "Noto Sans", sans-serif;
+  color-scheme: light;
+}
+html,body{height:100%}
+#app{height:100%}
+body{background:var(--wash);color:var(--ink);font-family:var(--f);font-size:14px;}
+*{box-sizing:border-box}
+button{font-family:var(--f);cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.screen{min-height:100%;display:flex;flex-direction:column}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* top brand strip */
+.topbar{background:var(--brand);color:var(--brand-ink);padding-block:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:.5px;border:2px solid var(--gold);flex:none}
+.tb-text{min-width:0;flex:1 1 220px}
+.tb-org{font-weight:700;letter-spacing:1.2px;font-size:15px}
+.tb-exam{font-size:12.5px;opacity:.92}
+.tb-right{font-size:12px;text-align:right;opacity:.92}
+
+/* login */
+.login-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding-block:28px}
+.login{display:grid;grid-template-columns:1fr 1fr;max-width:860px;width:100%;background:var(--paper);border:1px solid var(--line);box-shadow:0 2px 10px rgba(11,79,138,.08)}
+.login-info{background:var(--head);padding:24px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--line)}
+.login-info .row{display:flex;gap:8px;font-size:13.5px}
+.login-info .k{color:var(--muted);min-width:118px}
+.login-info .v{font-weight:700}
+.login-form{padding:24px;display:flex;flex-direction:column;gap:12px}
+.login-form h2{margin:0 0 4px;font-size:18px;color:var(--brand)}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.field input{width:100%;padding:9px 10px;border:1px solid var(--nv-b);border-radius:3px;font-size:14px;font-family:var(--f)}
+.btn{border:1px solid var(--nv-b);background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:3px;font-size:13.5px}
+.btn:hover{background:var(--head)}
+.btn-primary{background:var(--brand-2);border-color:var(--brand-2);color:#fff;font-weight:700}
+.btn-primary:hover{background:var(--brand)}
+.btn-primary:disabled{background:#9db8d3;border-color:#9db8d3;cursor:not-allowed}
+.btn-green{background:var(--ans);border-color:var(--ans);color:#fff;font-weight:700}
+.btn-green:hover{filter:brightness(.92)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* instructions */
+.instr{flex:1;padding-block:18px;display:flex;justify-content:center}
+.instr-card{background:var(--paper);border:1px solid var(--line);max-width:980px;width:100%;display:flex;flex-direction:column}
+.instr-head{background:var(--head);padding:12px 18px;font-weight:700;color:var(--brand);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.instr-body{padding:16px 22px;line-height:1.6;font-size:13.5px;overflow:auto}
+.instr-body h3{font-size:14px;margin:14px 0 6px;color:var(--brand)}
+.instr-body ol{padding-left:22px;margin:6px 0}
+.instr-body li{margin-bottom:5px}
+.legend-list{display:grid;gap:8px;margin:8px 0 8px 4px}
+.legend-list div{display:flex;align-items:center;gap:10px}
+.pattern{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
+.pattern th,.pattern td{border:1px solid var(--line);padding:6px 9px;text-align:left}
+.pattern th{background:var(--head)}
+.pattern td.n{text-align:center;font-variant-numeric:tabular-nums}
+.instr-foot{border-top:1px solid var(--line);padding:12px 18px;display:flex;flex-direction:column;gap:12px}
+.declare{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5}
+.declare input{margin-top:3px;width:16px;height:16px;flex:none}
+.instr-actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* exam */
+.exam{height:100%;display:flex;flex-direction:column}
+.exam-main{flex:1;display:flex;min-height:0}
+.qpane{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--paper);border-right:1px solid var(--line)}
+.secbar{display:flex;align-items:center;gap:8px;background:var(--head);border-bottom:1px solid var(--line);padding-block:6px;flex-wrap:wrap}
+.secbar .lbl{font-weight:700;font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0}
+.tab{border:1px solid var(--nv-b);background:var(--paper);padding:6px 10px;font-size:12.5px;border-radius:3px 3px 0 0;color:var(--brand)}
+.tab.on{background:var(--brand-2);color:#fff;border-color:var(--brand-2);font-weight:700}
+.timer{font-weight:700;font-size:13px;background:var(--paper);border:1px solid var(--nv-b);padding:6px 10px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer b{color:var(--brand)}
+.timer.low b{color:var(--bad)}
+.qtype{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;padding-block:7px;border-bottom:1px solid var(--line);color:var(--muted)}
+.qtype .mk span{color:var(--ok);font-weight:700}
+.qtype .mk em{color:var(--bad);font-style:normal;font-weight:700}
+.qhead{display:flex;justify-content:space-between;align-items:center;padding-block:9px;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+.qhead h2{margin:0;font-size:15px}
+.qhead .lang{font-size:12px;color:var(--muted)}
+.qhead select{font-size:12px;padding:2px 4px}
+.qbody{flex:1;overflow:auto;padding-block:14px 20px;min-height:0}
+.qtext{font-size:15.5px;line-height:1.65;max-width:78ch}
+.qtext b{font-weight:700}
+.opts{display:flex;flex-direction:column;gap:9px;margin-top:16px;max-width:78ch}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border:1px solid transparent;border-radius:3px;cursor:pointer;font-size:15px;line-height:1.5}
+.opt:hover{background:#f3f7fb;border-color:var(--line)}
+.opt input{margin-top:4px;width:16px;height:16px;flex:none;accent-color:var(--brand-2)}
+.opt.sel{background:#eaf2fb;border-color:#a9c6e6}
+.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--head);padding-block:9px;padding-bottom:max(9px,env(safe-area-inset-bottom,0px))}
+.actions .l{display:flex;gap:8px;flex-wrap:wrap}
+
+/* palette */
+.palette{width:300px;flex:none;display:flex;flex-direction:column;background:#f7f9fc;min-height:0}
+.cand{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper)}
+.cand svg{width:50px;height:58px;flex:none;border:1px solid var(--line);background:var(--head)}
+.cand .nm{font-weight:700;font-size:13.5px;word-break:break-word}
+.cand .roll{font-size:12px;color:var(--muted)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:8px 8px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:11.5px;line-height:1.25}
+.legend .it{display:flex;align-items:center;gap:6px}
+.legend .it.wide{grid-column:1/-1}
+.pal-sec{background:var(--brand-2);color:#fff;font-weight:700;font-size:12.5px;padding:6px 12px}
+.pal-choose{font-size:12px;color:var(--muted);padding:8px 12px 2px}
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:9px 6px;padding:8px 12px 12px;align-content:start;min-height:0}
+.pal-foot{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--head);padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.pal-foot .btn-green{grid-column:1/-1}
+
+/* status shapes */
+.st{width:38px;height:33px;display:inline-grid;place-items:center;font-size:12.5px;font-weight:700;position:relative;border:1px solid transparent;font-variant-numeric:tabular-nums;flex:none;padding:0}
+.st.sm{width:28px;height:25px;font-size:11px}
+.st.nv{background:var(--nv);border-color:var(--nv-b);color:var(--ink);border-radius:3px}
+.st.na{background:var(--nans);color:#fff;border-radius:2px 2px 14px 14px / 2px 2px 9px 9px}
+.st.an{background:var(--ans);color:#fff;border-radius:14px 14px 2px 2px / 9px 9px 2px 2px}
+.st.mk{background:var(--mark);color:#fff;border-radius:50%}
+.st.am{background:var(--mark);color:#fff;border-radius:50%}
+.st.am::after{content:"";position:absolute;right:-3px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:var(--ans);border:2px solid #fff;box-sizing:border-box}
+.st.sm.am::after{width:10px;height:10px;right:-3px;bottom:-2px}
+.grid .st{justify-self:center;cursor:pointer}
+.grid .st.cur{outline:2px solid var(--gold);outline-offset:2px}
+
+/* figures */
+.fig{margin:14px 0 4px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.word{font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:30px;letter-spacing:2px;color:#13294b;padding:6px 14px;border:1px dashed var(--nv-b);background:#fff}
+.mirror-line{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);gap:2px}
+.mirror-line i{display:block;width:4px;height:58px;background:linear-gradient(#6aa3db,#2b6cb0)}
+.water-wrap{display:flex;flex-direction:column;gap:3px}
+.water-line{height:5px;background:repeating-linear-gradient(90deg,#4a90d9 0 10px,#9cc5ef 10px 20px);border-radius:3px}
+.optfig{display:inline-block;font-family:"Arial Black",Arial,sans-serif;font-weight:900;font-size:22px;letter-spacing:2px;color:#13294b}
+.optfig.M{transform:scaleX(-1)} .optfig.W{transform:scaleY(-1)} .optfig.R{transform:rotate(180deg)}
+.dice{display:flex;gap:26px;flex-wrap:wrap}
+.dice figure{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+.dice svg{width:120px;height:120px;display:block}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(15,30,50,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal{background:var(--paper);max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal-h{background:var(--brand);color:#fff;padding:10px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-h button{background:transparent;border:0;color:#fff;font-size:20px;line-height:1}
+.modal-b{padding:14px 16px;overflow:auto}
+.modal-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto}
+.sumtbl{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+.sumtbl th,.sumtbl td{border:1px solid var(--line);padding:7px 8px;text-align:center;font-variant-numeric:tabular-nums}
+.sumtbl th{background:var(--head);font-size:12px}
+.sumtbl td:first-child,.sumtbl th:first-child{text-align:left}
+.sumtbl tr.tot td{font-weight:700;background:#f7f9fc}
+.qp-item{border-bottom:1px solid var(--line);padding:10px 0;font-size:13.5px;line-height:1.55}
+.qp-item .n{font-weight:700;color:var(--brand)}
+
+/* result */
+.result{flex:1;padding-block:18px 30px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.rcard{background:var(--paper);border:1px solid var(--line);max-width:1000px;width:100%}
+.rhead{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.rhead h2{margin:0;font-size:18px;color:var(--brand)}
+.score-row{display:grid;grid-template-columns:auto 1fr;gap:22px;padding:18px;align-items:center}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .c b{font-size:30px;display:block;font-variant-numeric:tabular-nums}
+.ring .c span{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;width:100%}
+.stat{border:1px solid var(--line);padding:10px 12px}
+.stat .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat.ok .v{color:var(--ok)} .stat.bad .v{color:var(--bad)}
+.verdict{margin:0 18px 16px;padding:10px 14px;background:var(--info-wash);border:1px solid #f1d68a;font-size:13.5px;line-height:1.5}
+.secbars{padding:4px 18px 18px;display:grid;gap:10px}
+.sb{display:grid;grid-template-columns:170px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+.sb .bar{height:14px;background:var(--nv);position:relative;overflow:hidden;border-radius:2px}
+.sb .bar i{position:absolute;inset:0 auto 0 0;background:var(--brand-2)}
+.sb .pc{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);align-items:center}
+.chip{border:1px solid var(--nv-b);background:var(--paper);padding:5px 10px;border-radius:14px;font-size:12.5px}
+.chip.on{background:var(--brand-2);border-color:var(--brand-2);color:#fff}
+.sol{padding:14px 18px;border-bottom:1px solid var(--line)}
+.sol-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.pill{padding:2px 8px;border-radius:10px;font-weight:700;font-size:11.5px}
+.pill.ok{background:var(--ok-wash);color:var(--ok)} .pill.bad{background:var(--bad-wash);color:var(--bad)} .pill.skip{background:var(--nv);color:var(--muted)}
+.sol .qtext{font-size:14.5px}
+.sopts{display:grid;gap:6px;margin:10px 0}
+.sopt{padding:7px 10px;border:1px solid var(--line);border-radius:3px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.sopt .L{font-weight:700;color:var(--muted);flex:none}
+.sopt.right{background:var(--ok-wash);border-color:#9fd3ac}
+.sopt.wrong{background:var(--bad-wash);border-color:#efb1ab}
+.sopt .tag{margin-left:auto;font-size:11.5px;font-weight:700;white-space:nowrap}
+.sopt.right .tag{color:var(--ok)} .sopt.wrong .tag{color:var(--bad)}
+.exp{background:#f4f8fc;border-left:3px solid var(--brand-2);padding:9px 12px;font-size:13.5px;line-height:1.6}
+.exp h4{margin:0 0 4px;font-size:12px;letter-spacing:.6px;color:var(--brand);text-transform:uppercase}
+.empty{padding:22px 18px;color:var(--muted)}
+
+.palette-toggle{display:none}
+.site-foot{flex:none;min-height:64px;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;background:#0a3f6e;color:#dbe8f6;font-size:12px;padding-block:8px;padding-right:max(210px,env(safe-area-inset-right,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+.site-foot b{color:#fff}
+.toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:#fff8e1;border:1px solid #f1d68a;color:#5b4300;padding:10px 16px;font-weight:700;font-size:13.5px;z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.15);max-width:calc(100% - 32px);text-align:center}
+.cta{margin:0 18px 16px;padding:12px 14px;border:1px solid #9fc0e3;background:#eef5fc;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13.5px;line-height:1.5}
+.cta a,.ractions a{text-decoration:none}
+.btn-wa{background:#1f9d55;border-color:#1f9d55;color:#fff;font-weight:700;display:inline-block}
+.btn-wa:hover{filter:brightness(.92)}
+.topics{padding:0 18px 18px}
+.topics h3{font-size:14px;margin:0 0 8px;color:var(--brand)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{border:1px solid #efb1ab;background:var(--bad-wash);color:#7a1f17;padding:4px 10px;border-radius:12px;font-size:12.5px}
+.tchip b{font-variant-numeric:tabular-nums}
+.ractions{display:flex;gap:8px;flex-wrap:wrap}
+.result{padding-bottom:84px}
+@media print{.topbar .tb-right,.site-foot,.ractions,#filters,.cta,#logout,#retake,.toast{display:none!important}body{background:#fff}.rcard{border:0}.sol{break-inside:avoid}}
+@media (max-width:860px){
+  .login{grid-template-columns:1fr}
+  .login-info{border-right:0;border-bottom:1px solid var(--line)}
+  .palette{position:fixed;top:0;right:0;bottom:0;width:min(320px,88vw);z-index:40;box-shadow:-6px 0 18px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .2s ease;padding-top:env(safe-area-inset-top,0px)}
+  .palette.open{transform:none}
+  .palette{bottom:64px}
+  .site-foot{padding-right:max(170px,env(safe-area-inset-right,0px));font-size:11px}
+  .site-foot span:nth-child(2){display:none}
+  .palette-toggle{display:inline-block}
+  .tb-right{flex:1 1 100%;text-align:left}
+  .exam .tb-right{display:none}
+  .secbar .lbl{display:none}
+  .tabs{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .tab{white-space:nowrap;flex:none}
+  .timer{margin-right:auto}
+  .score-row{grid-template-columns:1fr;justify-items:center}
+  .sb{grid-template-columns:110px 1fr 56px}
+  .qtext{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.palette{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const DATA = {"sections": [["A", "Subject Specific"], ["B", "Aptitude & Reasoning"], ["C", "English Language"], ["D", "General Awareness"], ["E", "Computer Knowledge"]], "qs": [{"s": "A", "t": "Income Tax Law and Practice", "q": "A trader receives ₹2,40,000 in cash from a single customer against one sales invoice, in breach of old Sec 269ST. The penalty under old Sec 271DA is:", "o": ["20% of the amount received, i.e. ₹48,000", "Equal to the amount received, i.e. ₹2,40,000", "Tax at 30% on the whole amount received", "A fixed penalty of ₹10,000 per receipt"], "a": 1, "e": "Sec 269ST bars receiving <b>₹2 lakh or more in cash</b> from one person in a day, for a single transaction, or for transactions relating to one event or occasion. The penalty under Sec 271DA is a sum <b>equal to the amount received</b>, and it is levied on the receiver.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "Mr. Das, a self-employed person (old regime), gets no HRA and pays rent of ₹8,000 per month for his residence. His total income before this deduction is ₹4,80,000. His deduction under old Sec 80GG is:", "o": ["₹60,000", "₹48,000", "₹1,20,000", "₹96,000"], "a": 1, "e": "Sec 80GG allows the <b>least</b> of:<br>(i) ₹5,000 per month = ₹60,000;<br>(ii) 25% of total income = ₹1,20,000;<br>(iii) Rent paid − 10% of total income = ₹96,000 − ₹48,000 = <b>₹48,000</b>.<br>So the deduction is ₹48,000.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "A company pays ₹5,00,000 to a resident firm as fees for TECHNICAL services (not professional services). The TDS under old Sec 194J is:", "o": ["₹50,000 (at 10%)", "₹25,000 (at 5%)", "₹10,000 (at 2%)", "₹5,000 (at 1%)"], "a": 2, "e": "From 1 April 2020, Sec 194J has two rates: <b>2%</b> on fees for technical services (and certain royalties for films), and <b>10%</b> on professional fees, other royalties and directors' remuneration. So TDS = 2% × ₹5,00,000 = <b>₹10,000</b>.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "A resident senior citizen (old regime) earns savings-bank interest of ₹35,000 and fixed-deposit interest of ₹40,000 from a bank. The deduction he can claim for this interest is:", "o": ["₹10,000 under old Sec 80TTA", "₹75,000 under old Sec 80TTB", "₹50,000 under old Sec 80TTB", "₹35,000 under old Sec 80TTA"], "a": 2, "e": "For resident senior citizens, <b>Sec 80TTB</b> allows a deduction of up to <b>₹50,000</b> on interest from deposits — both savings and fixed deposits — with banks, co-operative banks and post offices. Sec 80TTA (₹10,000, savings interest only) is not available to senior citizens.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "Short-term capital gains on the transfer of listed equity shares (STT paid) made on or after 23 July 2024 are taxed under old Sec 111A at:", "o": ["20%", "15%", "12.5%", "The normal slab rates"], "a": 0, "e": "The Finance (No. 2) Act, 2024 raised the Sec 111A rate from 15% to <b>20%</b> for transfers on or after 23 July 2024. (Long-term gains on such shares under Sec 112A are taxed at 12.5% on gains above ₹1.25 lakh.)", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "Under old Sec 44AB, a business whose cash receipts and cash payments are each NOT more than 5% of its total receipts and payments has to get a tax audit only if its turnover exceeds:", "o": ["₹2 crore", "₹5 crore", "₹10 crore", "₹1 crore"], "a": 2, "e": "The general tax-audit limit for a business is ₹1 crore of turnover. It rises to <b>₹10 crore</b> when cash receipts and cash payments are each within 5% of the total (limit raised by the Finance Act, 2021). ₹2 crore is the presumptive limit of Sec 44AD.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "A company pays ₹80,000 per month to a resident as hire charges for plant and machinery. TDS under old Sec 194-I is deducted at:", "o": ["10%", "1%", "5%", "2%"], "a": 3, "e": "Sec 194-I: <b>2%</b> on rent for plant, machinery or equipment, and <b>10%</b> on rent for land, building (including factory building) and furniture. From 1 April 2025, TDS applies when rent exceeds ₹50,000 for a month or part of a month.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "Under the old regime, an individual's own contribution to the National Pension System (NPS) gets an ADDITIONAL deduction under old Sec 80CCD(1B), over and above the ₹1.5 lakh limit of Sec 80CCE, of up to:", "o": ["₹25,000", "₹50,000", "₹1,00,000", "₹75,000"], "a": 1, "e": "Sec 80CCD(1B) allows an extra deduction of up to <b>₹50,000</b> for the individual's own NPS contribution, outside the ₹1.5 lakh ceiling of Sec 80CCE. It is not available under the new regime; only the employer's contribution under Sec 80CCD(2) is allowed there.", "f": null}, {"s": "A", "t": "Income Tax Law and Practice", "q": "Under old Sec 80RRB, a resident individual who is the patentee of a patent registered under the Patents Act, 1970 can claim a deduction for his royalty income from it of up to:", "o": ["The full royalty, with no upper limit", "₹3,00,000 (or the royalty, if less)", "₹1,50,000 (or the royalty, if less)", "₹5,00,000 (or the royalty, if less)"], "a": 1, "e": "Sec 80RRB allows the royalty income from a registered patent, subject to a maximum of <b>₹3,00,000</b>. (Sec 80QQB gives a similar ₹3 lakh deduction to authors for royalty on books.)", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "For tax demands relating to FY 2024-25 onwards, Sec 74A of the CGST Act applies. In a case NOT involving fraud, wilful misstatement or suppression of facts, the penalty is:", "o": ["A fixed penalty of ₹25,000 in every such case", "10% of the tax due or ₹10,000, whichever is higher", "15% of the tax due, with no minimum amount", "100% of the tax due or ₹10,000, whichever is higher"], "a": 1, "e": "Sec 74A (inserted by the Finance (No. 2) Act, 2024) is a single provision for demands from FY 2024-25. In <b>non-fraud cases</b> the penalty is <b>10% of the tax or ₹10,000, whichever is higher</b>; in fraud or suppression cases it is equal to the tax due.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "A GST registration cancelled by the proper officer on his own motion can be revived by applying for revocation in Form GST REG-21 within ______ of the service of the cancellation order (extendable by up to 180 days).", "o": ["90 days", "30 days", "60 days", "1 year"], "a": 0, "e": "From 1 October 2023 (Notification 38/2023-CT), Sec 30 read with Rule 23 allows <b>90 days</b> (earlier 30 days). The Commissioner or an officer authorised by him can extend this by a further period of up to 180 days on sufficient cause.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "After the Finance Act, 2023 amendments (effective 1 October 2023), a registered person CANNOT furnish GSTR-1, GSTR-3B or the annual return GSTR-9 after the expiry of:", "o": ["Three years from its due date", "Five years from its due date", "One year from its due date", "Six months from its due date"], "a": 0, "e": "Provisos added to Sec 37(4), 39(11) and 44(2) of the CGST Act bar the filing of these returns after <b>three years from their due date</b>.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "A person issues tax invoices WITHOUT actually supplying any goods or services, so that the buyer can claim input tax credit. Under Sec 122(1) of the CGST Act, the penalty is:", "o": ["Only interest at 18% on the tax involved", "A fixed penalty of ₹5,000 per invoice", "₹10,000 or the tax involved, whichever is higher", "₹25,000 or the tax involved, whichever is lower"], "a": 2, "e": "Sec 122(1) lists 21 offences, including supplying without an invoice and issuing an invoice without supply. The penalty is <b>₹10,000 or an amount equal to the tax evaded / ITC wrongly availed or passed on, whichever is higher</b>. Such fake invoicing can also lead to prosecution under Sec 132.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "A registered dealer in second-hand cars, who does not avail ITC on his purchases, buys a used car for ₹4,00,000 and sells it for ₹4,50,000 without changing its nature. Under Rule 32(5), the value on which GST is paid is:", "o": ["₹4,00,000", "Nil", "₹50,000", "₹4,50,000"], "a": 2, "e": "Rule 32(5) (margin scheme): for a person dealing in second-hand goods who has not availed ITC, the value is <b>selling price − purchase price</b> = ₹4,50,000 − ₹4,00,000 = <b>₹50,000</b>. If the difference is negative, it is ignored.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "A trader has three shops in Odisha under one PAN. Under Sec 25(2) of the CGST Act, as amended from 1 February 2019, he:", "o": ["May take a separate registration for each place of business", "Must take a separate registration for each shop compulsorily", "Can register each shop only if it is a separate business vertical", "Must take only one registration for the whole State"], "a": 0, "e": "Sec 25(2) (amended 2019) with Rule 11: a person with multiple places of business in a State or UT <b>may</b> be granted a separate registration for each place of business. The earlier condition of separate 'business verticals' was removed.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "Goods are sent to a customer on ‘sale or return / approval’ basis. Under Sec 31(7) of the CGST Act, the tax invoice must be issued:", "o": ["On the last day of the financial year of removal", "At supply or 6 months from removal, whichever is earlier", "Within 30 days from the date of removal of the goods", "Only when the customer finally pays for the goods sent"], "a": 1, "e": "Sec 31(7): where goods are sent on approval for sale or return and are removed before supply, the invoice is issued <b>before or at the time of supply, or 6 months from the date of removal, whichever is earlier</b>.", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "A company registered in both Odisha and West Bengal under the same PAN transfers goods from its Odisha unit to its West Bengal unit without consideration, for use in business. Under GST, this is:", "o": ["A supply liable to CGST and SGST of Odisha", "A taxable supply between distinct persons, liable to IGST", "Not a supply at all, as no consideration is involved", "An exempt supply, being a mere stock transfer"], "a": 1, "e": "Establishments of the same person in different States are <b>distinct persons</b> (Sec 25(4)). Schedule I, para 2 treats supplies between distinct persons in the course of business as supply <b>even without consideration</b>. Being inter-State, <b>IGST</b> is payable (value under Rule 28).", "f": null}, {"s": "A", "t": "GST and Indirect Tax", "q": "The Social Welfare Surcharge (SWS), levied on imported goods since the Finance Act, 2018, is generally charged at:", "o": ["10% of the IGST paid on the imports", "10% of the aggregate duties of customs", "2% of the assessable value of the goods", "18% of the Basic Customs Duty"], "a": 1, "e": "SWS replaced the Education Cess and the Secondary & Higher Education Cess on imports. It is generally levied at <b>10% of the aggregate duties of customs</b> (mainly the Basic Customs Duty); some goods have lower rates or exemptions.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "When a new company is created in Tally, the number of pre-defined account groups available is:", "o": ["30 — 15 primary groups and 15 sub-groups", "20 — 10 primary groups and 10 sub-groups", "28 — 15 primary groups and 13 sub-groups", "24 — 12 primary groups and 12 sub-groups"], "a": 2, "e": "Tally provides <b>28 pre-defined groups</b>: <b>15 primary</b> groups (9 Balance Sheet groups such as Capital Account, Current Assets, Suspense A/c; 6 Profit & Loss groups such as Sales Accounts, Direct Expenses) and <b>13 sub-groups</b> (such as Bank Accounts, Sundry Debtors, Duties & Taxes, Unsecured Loans).", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "From 1 April 2023, the MCA requires accounting software to keep an audit trail of every change that cannot be disabled. The TallyPrime feature (from Release 2.1) that meets this need is:", "o": ["TallyVault, which encrypts the company data with a password", "Data Synchronisation, which copies data between branches", "Split Company Data, which divides data into two periods", "Edit Log, which records every creation, alteration and deletion"], "a": 3, "e": "The proviso to Rule 3(1) of the Companies (Accounts) Rules, 2014 requires an audit trail of each change from 1 April 2023. TallyPrime's <b>Edit Log</b> (Release 2.1 onwards) records every creation, alteration and deletion of vouchers and masters.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "In TallyPrime, goods returned to a supplier (purchase return) are recorded in a Debit Note voucher, which is opened from the voucher screen using:", "o": ["Alt + F5", "Alt + F6", "Ctrl + F5", "Ctrl + F9"], "a": 0, "e": "In TallyPrime, <b>Alt + F5 = Debit Note</b> and Alt + F6 = Credit Note. (In Tally.ERP 9 they were Ctrl + F9 and Ctrl + F8; in TallyPrime, Ctrl + F9 opens a Purchase Order.) Ctrl + F5 opens the Rejection Out voucher.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "In TallyPrime, the shortcut that opens the Physical Stock voucher — used to record the actual quantity found on counting the stock in a godown — is:", "o": ["Ctrl + F6", "Alt + F7", "Alt + F10", "Ctrl + F7"], "a": 3, "e": "TallyPrime: <b>Ctrl + F7 = Physical Stock</b> (it was Alt + F10 in Tally.ERP 9). Alt + F7 opens the Stock Journal and Ctrl + F6 opens the Rejection In voucher.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "A user trained on Tally.ERP 9 presses Ctrl + F8 in TallyPrime, expecting a Credit Note. In TallyPrime, Ctrl + F8 actually opens a:", "o": ["Debit Note", "Delivery Note", "Sales Order", "Credit Note"], "a": 2, "e": "TallyPrime changed several voucher keys: <b>Ctrl + F8 = Sales Order</b>, Ctrl + F9 = Purchase Order, Alt + F6 = Credit Note, Alt + F5 = Debit Note, Alt + F8 = Delivery Note.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "In TallyPrime, goods dispatched to a customer before the sales invoice is raised are recorded in a Delivery Note, which is opened using:", "o": ["Alt + F8", "Ctrl + F8", "Alt + F9", "Alt + F6"], "a": 0, "e": "<b>Alt + F8 = Delivery Note</b> (goods sent out before the invoice); Alt + F9 = Receipt Note (goods received before the purchase bill); Ctrl + F8 = Sales Order; Alt + F6 = Credit Note.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "A trader borrows ₹2,00,000 from a friend without giving any security. In Tally, this loan ledger should be created under the group:", "o": ["Unsecured Loans", "Loans & Advances (Asset)", "Current Liabilities", "Secured Loans"], "a": 0, "e": "<b>Unsecured Loans</b> is a sub-group of Loans (Liability), used for loans taken without security. Loans against hypothecation or mortgage go under Secured Loans; Loans & Advances (Asset) is for money lent BY the business.", "f": null}, {"s": "A", "t": "Computerized Accounting", "q": "Preliminary expenses of a company that are shown on the asset side until written off are recorded in Tally under the primary group:", "o": ["Loans & Advances (Asset)", "Indirect Expenses", "Deposits (Asset)", "Misc. Expenses (ASSET)"], "a": 3, "e": "<b>Misc. Expenses (ASSET)</b> is one of the 9 Balance Sheet primary groups in Tally, meant for expenses carried forward as an asset until written off. Indirect Expenses would charge the whole amount to the Profit & Loss Account at once.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "A business has assets of ₹5,00,000 and outside liabilities of ₹1,80,000. The owner then withdraws ₹20,000 in cash for personal use and brings his own machinery worth ₹50,000 into the business. His capital now is:", "o": ["₹3,70,000", "₹2,90,000", "₹3,50,000", "₹3,20,000"], "a": 2, "e": "Capital = Assets − Outside liabilities = ₹5,00,000 − ₹1,80,000 = ₹3,20,000.<br>Drawings reduce capital (−₹20,000) and machinery brought in increases it (+₹50,000): ₹3,20,000 − ₹20,000 + ₹50,000 = <b>₹3,50,000</b>.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "On the date of a fire: opening stock ₹60,000, purchases ₹2,40,000, sales ₹3,00,000; gross profit is 20% on sales. Stock worth ₹6,000 was salvaged. The stock was insured for ₹45,000, subject to an average clause. The claim admissible is:", "o": ["₹40,500", "₹36,000", "₹54,000", "₹45,000"], "a": 0, "e": "Cost of goods sold = 80% × ₹3,00,000 = ₹2,40,000.<br>Stock on the date of fire = ₹60,000 + ₹2,40,000 − ₹2,40,000 = ₹60,000. Loss = ₹60,000 − ₹6,000 = ₹54,000.<br>Average clause: Claim = ₹54,000 × 45,000/60,000 = <b>₹40,500</b>.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "Financing fixed assets and permanent current assets with long-term funds, and temporary (seasonal) current assets with short-term funds, is called the:", "o": ["Aggressive (risky) approach", "Hedging (matching) approach", "Conservative (safe) approach", "Trade-off (balanced) approach"], "a": 1, "e": "The <b>hedging or matching approach</b> matches the maturity of finance with the life of the asset. The conservative approach uses long-term funds even for part of temporary needs; the aggressive approach uses short-term funds even for part of permanent needs.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "Under the Modigliani–Miller (MM) dividend model, a share is now priced at ₹100, the cost of equity is 10%, and a dividend of ₹5 per share is expected at the end of the year. The expected share price at the end of the year is:", "o": ["₹115", "₹105", "₹100", "₹110"], "a": 1, "e": "MM: P₀ = (D₁ + P₁) / (1 + kₑ) → P₁ = P₀(1 + kₑ) − D₁ = 100 × 1.10 − 5 = <b>₹105</b>. (If no dividend were paid, P₁ would be ₹110.)", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "An investment promises ₹6,000 at the end of every year for ever. If the required rate of return is 12%, its present value is:", "o": ["₹72,000", "₹50,000", "₹60,000", "₹5,357"], "a": 1, "e": "Present value of a perpetuity = Annual cash flow ÷ Rate = 6,000 ÷ 0.12 = <b>₹50,000</b>.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "A company needs ₹10 lakh. Plan A: issue 20,000 equity shares of ₹50 each. Plan B: issue 10,000 equity shares of ₹50 each and ₹5,00,000 of 10% debentures. The tax rate is 30%. The EBIT at which EPS is the same under both plans is:", "o": ["₹2,00,000", "₹1,50,000", "₹50,000", "₹1,00,000"], "a": 3, "e": "Indifference point: EBIT(1 − 0.3)/20,000 = (EBIT − 50,000)(1 − 0.3)/10,000<br>→ EBIT = 2(EBIT − 50,000) → <b>EBIT = ₹1,00,000</b>. (EPS = ₹3.50 under both plans.)", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "A supplier offers credit terms of ‘2/10, net 30’. Taking a 360-day year, the approximate annual cost of NOT taking the cash discount (and paying on the 30th day) is:", "o": ["18.0%", "2.0%", "36.7%", "24.0%"], "a": 2, "e": "Cost = [Discount/(100 − Discount)] × [360/(Credit period − Discount period)] = (2/98) × (360/20) = 0.0204 × 18 = <b>36.7%</b>. So it pays to borrow below this rate and take the discount.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "Goods costing ₹8,000 were sent on ‘sale or return’ basis at cost plus 25% (₹10,000) and were wrongly recorded as sales. At the year-end the customer had not yet approved them. The correct treatment is to:", "o": ["Keep the sale but show ₹2,000 as unrealised profit", "Cancel the ₹10,000 sale and include ₹8,000 in closing stock", "Cancel ₹8,000 of debtors and include ₹10,000 in stock", "Make no adjustment until the goods are sent back"], "a": 1, "e": "Goods on approval remain the sender's property until approved. So the sale and the debtor of <b>₹10,000</b> are reversed, and the goods are included in closing stock <b>at cost, ₹8,000</b>.", "f": null}, {"s": "A", "t": "Financial Management and Accounting", "q": "A machine costs ₹5,00,000, with an estimated scrap value of ₹50,000 and an estimated total output of 1,50,000 units over its life. It produces 30,000 units in the first year. Depreciation for the first year under the units-of-production method is:", "o": ["₹1,00,000", "₹1,50,000", "₹90,000", "₹45,000"], "a": 2, "e": "Rate per unit = (₹5,00,000 − ₹50,000) ÷ 1,50,000 = ₹3 per unit.<br>Depreciation = 30,000 × ₹3 = <b>₹90,000</b>.", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "The Sabka Bima Sabki Raksha (Amendment of Insurance Laws) Bill, 2025, passed by Parliament in December 2025, raises the limit of foreign direct investment (FDI) in Indian insurance companies to:", "o": ["100%", "49%", "74%", "51%"], "a": 0, "e": "The Bill raises the FDI cap from 74% to <b>100%</b>. It amends the Insurance Act, 1938, the LIC Act, 1956 and the IRDA Act, 1999. (The FDI limit was raised from 26% to 49% in 2015 and to 74% in 2021.)", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "Under IRDAI's health-insurance rules effective from 1 April 2024, after how many years of continuous coverage can an insurer NOT contest a claim on the ground of non-disclosure or misrepresentation (except proven fraud)?", "o": ["5 years (60 months)", "8 years (96 months)", "3 years (36 months)", "10 years (120 months)"], "a": 0, "e": "This is the <b>moratorium period</b>, reduced from 8 years to <b>5 years</b> (60 months) from 1 April 2024. (The maximum waiting period for pre-existing diseases was cut from 4 years to 3 years at the same time.)", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "The Banking Laws (Amendment) Act, 2025 revised the threshold of ‘substantial interest’ in a company under the Banking Regulation Act, 1949 — a limit unchanged since 1968 — from ₹5 lakh to:", "o": ["₹1 crore", "₹2 crore", "₹50 lakh", "₹5 crore"], "a": 1, "e": "From 1 August 2025, ‘substantial interest’ means a holding above <b>₹2 crore</b> (or 10% of the company's paid-up capital, whichever is lower), up from ₹5 lakh fixed in 1968.", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "Under the RBI's KYC Master Direction, banks must carry out periodic updation of KYC (re-KYC) for HIGH-risk customers at least once every:", "o": ["10 years", "8 years", "5 years", "2 years"], "a": 3, "e": "Periodic updation of KYC: <b>high-risk customers – at least once every 2 years</b>, medium-risk – every 8 years, low-risk – every 10 years.", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "Under Section 45 of the Insurance Act, 1938 (as amended in 2015), a life insurance policy cannot be called in question on ANY ground, including fraud, after:", "o": ["1 year from the date of the policy", "5 years from the date of the policy", "3 years from the date of the policy", "2 years from the date of the policy"], "a": 2, "e": "Within 3 years, an insurer may repudiate a policy on the ground of fraud or mis-statement of a material fact (with reasons in writing). After <b>3 years</b> from the date of issue, commencement of risk, revival or rider, the policy cannot be questioned on any ground.", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "The wording of an insurance policy is ambiguous and can be read in two ways. Courts then interpret it in favour of the insured and against the insurer who drafted it. This rule is known as:", "o": ["Contra proferentem", "Causa proxima", "Uberrimae fidei", "Doctrine of subrogation"], "a": 0, "e": "<b>Contra proferentem</b>: an ambiguous term is read against the party that drafted it. Uberrimae fidei = utmost good faith; causa proxima = proximate cause; subrogation = the insurer stepping into the insured's shoes after paying a claim.", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "An endorser of a negotiable instrument who adds the words ‘sans recourse’ to his endorsement:", "o": ["Excludes his own liability to later holders", "Makes the instrument payable to bearer", "Restricts any further negotiation of it", "Becomes liable as the principal debtor"], "a": 0, "e": "Under Sec 52 of the Negotiable Instruments Act, an endorser may exclude his own liability by writing <b>‘sans recourse’</b> (without recourse). A restrictive endorsement such as ‘Pay X only’ is what stops further negotiation.", "f": null}, {"s": "A", "t": "Banking and Insurance Management", "q": "A borrower deposits the title deeds of his house with a bank in a notified town as security for a loan, without executing a mortgage deed. This creates:", "o": ["A pledge of the house in favour of the bank", "A usufructuary mortgage giving possession to the bank", "An equitable mortgage, by deposit of title deeds", "A simple mortgage registered with the sub-registrar"], "a": 2, "e": "Sec 58(f) of the Transfer of Property Act, 1882: a <b>mortgage by deposit of title deeds</b> (equitable mortgage) needs no registered deed and is widely used by banks. A pledge applies only to movable goods.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "The auditor is unable to obtain sufficient appropriate audit evidence and concludes that the possible effects of undetected misstatements could be both material AND pervasive. Under SA 705 (Revised), he should issue:", "o": ["A qualified opinion", "An unmodified opinion with an Emphasis of Matter", "A disclaimer of opinion", "An adverse opinion"], "a": 2, "e": "SA 705: inability to get evidence + material but not pervasive → <b>qualified</b>; inability + material AND pervasive → <b>disclaimer of opinion</b>; misstatements that are material and pervasive → adverse opinion.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "As per SA 500, which of the following audit evidence is generally the MOST reliable?", "o": ["A bank reconciliation prepared by the accountant", "A confirmation sent by the bank directly to the auditor", "An oral explanation given by the company's cashier", "A photocopy of the bank statement given by the client"], "a": 1, "e": "SA 500: evidence obtained <b>directly by the auditor</b> from an <b>independent external source</b> is more reliable than evidence obtained indirectly or generated internally; documents are more reliable than oral explanations, and originals more reliable than photocopies.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "Under Sec 178(5) of the Companies Act, 2013, a company must constitute a Stakeholders Relationship Committee if, during a financial year, it has more than ______ shareholders, debenture-holders, deposit-holders and other security holders taken together.", "o": ["1,000", "10,000", "500", "5,000"], "a": 0, "e": "Sec 178(5): a company with <b>more than 1,000</b> security holders in a financial year must constitute a Stakeholders Relationship Committee, chaired by a non-executive director, to resolve the grievances of security holders.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "Under AS 29, which of the following is NOT a condition for recognising a provision?", "o": ["The amount of the obligation must be exactly known", "An outflow of resources is probable to settle it", "A reliable estimate of the amount can be made", "There is a present obligation from a past event"], "a": 0, "e": "A provision is a liability of <b>uncertain</b> timing or amount, so an exact amount is not required. It is recognised when there is a present obligation from a past event, a probable outflow of resources, and a reliable estimate can be made.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "Under Sec 177(2) of the Companies Act, 2013, the Audit Committee must have at least three directors, with ______ forming a majority.", "o": ["Independent directors", "Executive (whole-time) directors", "Women directors", "Nominee directors of lenders"], "a": 0, "e": "Sec 177(2): minimum three directors, with <b>independent directors forming a majority</b>; the majority of members, including the chairperson, must be able to read and understand financial statements.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "Under Sec 139(1) of the Companies Act, 2013, an auditor appointed at the first annual general meeting holds office from the conclusion of that meeting till the conclusion of the:", "o": ["Tenth annual general meeting", "Sixth annual general meeting", "Fifth annual general meeting", "Next annual general meeting"], "a": 1, "e": "Sec 139(1): the auditor is appointed for a term of five years — from the conclusion of the 1st AGM to the conclusion of the <b>6th AGM</b> — subject to the rotation rules of Sec 139(2) for listed and prescribed companies.", "f": null}, {"s": "A", "t": "Auditing, Corporate Governance and Accounting Standards", "q": "Under SA 706 (Revised), a paragraph in the auditor's report about a matter NOT presented or disclosed in the financial statements, but relevant to users' understanding of the audit or the auditor's responsibilities, is called:", "o": ["An Emphasis of Matter paragraph", "An Other Matter paragraph", "A Basis for Opinion paragraph", "A Key Audit Matter"], "a": 1, "e": "SA 706: an <b>Other Matter paragraph</b> covers matters not presented or disclosed in the financial statements but relevant to users' understanding of the audit. An Emphasis of Matter paragraph draws attention to a matter that IS properly presented or disclosed.", "f": null}, {"s": "B", "t": "Percentage", "q": "A's income is 20% more than B's income. A saves 25% of his income. B's expenditure is 20% less than A's expenditure. What percentage of his income does B save?", "o": ["28%", "20%", "32%", "25%"], "a": 0, "e": "Let B's income = 100. A's income = 120; A spends 75% → ₹90.<br>B spends 20% less than ₹90 = ₹72. B saves 100 − 72 = 28 → <b>28%</b>.", "f": null}, {"s": "B", "t": "Percentage", "q": "₹3,000 is divided among A, B and C so that A gets 20% more than B, and B gets 25% more than C. A's share is:", "o": ["₹1,200", "₹800", "₹1,000", "₹1,250"], "a": 0, "e": "Let C = 100. Then B = 125 and A = 120% of 125 = 150. Ratio A : B : C = 150 : 125 : 100 = 6 : 5 : 4.<br>A's share = 6/15 × 3,000 = <b>₹1,200</b> (B ₹1,000, C ₹800).", "f": null}, {"s": "B", "t": "Percentage", "q": "The price of a book is ₹250. A shopkeeper first raises the price by x% and then allows a discount of x% on the raised price, so that the book now sells for ₹240. The value of x is:", "o": ["25", "16", "10", "20"], "a": 3, "e": "Price after the rise and the discount = 250 × (1 + x/100)(1 − x/100) = 250(1 − x²/10,000) = 240.<br>So x²/10,000 = 10/250 = 0.04 → x² = 400 → <b>x = 20</b>.", "f": null}, {"s": "B", "t": "Average", "q": "Section A has 30 students with average marks of 62, and Section B has 20 students with average marks of 72. Five students of Section A, whose average is 70, are shifted to Section B. The new average of Section B is:", "o": ["72.4", "70.8", "71.0", "71.6"], "a": 3, "e": "Total of Section B = 20 × 72 = 1,440. Marks added = 5 × 70 = 350.<br>New average = (1,440 + 350) ÷ 25 = 1,790 ÷ 25 = <b>71.6</b>.", "f": null}, {"s": "B", "t": "Average", "q": "The average height of a class of 40 students — 24 boys averaging 150 cm and 16 girls averaging 140 cm — is 146 cm. If two boys with an average height of 165 cm leave the class, the new average height of the class is:", "o": ["145.5 cm", "146 cm", "145 cm", "144 cm"], "a": 2, "e": "Total height = 24 × 150 + 16 × 140 = 3,600 + 2,240 = 5,840 cm. The two boys who leave total 2 × 165 = 330 cm.<br>New average = (5,840 − 330) ÷ 38 = 5,510 ÷ 38 = <b>145 cm</b>.", "f": null}, {"s": "B", "t": "Average", "q": "After 5 years, the average age of three friends A, B and C will be 30 years. The present average age of A and B is 22 years. What is C's present age?", "o": ["31 years", "26 years", "28 years", "36 years"], "a": 0, "e": "After 5 years their total age = 3 × 30 = 90, so the present total = 90 − 15 = 75 years.<br>A + B = 2 × 22 = 44 → C = 75 − 44 = <b>31 years</b>.", "f": null}, {"s": "B", "t": "Simple and Compound Interest", "q": "A sum amounts to ₹1,352 in 2 years at 4% per annum compound interest (compounded annually). The simple interest on the same sum for 3 years at 5% per annum is:", "o": ["₹187.50", "₹175.00", "₹202.80", "₹156.00"], "a": 0, "e": "P × (1.04)² = 1,352 → P = 1,352 ÷ 1.0816 = ₹1,250.<br>SI = 1,250 × 5 × 3 ÷ 100 = <b>₹187.50</b>.", "f": null}, {"s": "B", "t": "Simple and Compound Interest", "q": "₹8,000 is invested at 10% per annum compound interest, compounded annually. How much more interest is earned in the third year than in the first year?", "o": ["₹184", "₹80", "₹160", "₹168"], "a": 3, "e": "Interest in year 1 = 10% of ₹8,000 = ₹800.<br>Amount at the end of year 2 = 8,000 × 1.21 = ₹9,680, so interest in year 3 = 10% of ₹9,680 = ₹968.<br>Difference = 968 − 800 = <b>₹168</b>.", "f": null}, {"s": "B", "t": "Simple and Compound Interest", "q": "₹30,000 is invested for 2 years: half at 8% per annum simple interest and half at 10% per annum compound interest (compounded annually). The total interest earned is:", "o": ["₹5,550", "₹5,700", "₹5,400", "₹5,250"], "a": 0, "e": "SI on ₹15,000 = 15,000 × 8% × 2 = ₹2,400.<br>CI on ₹15,000 = 15,000 × (1.1² − 1) = 15,000 × 0.21 = ₹3,150.<br>Total = <b>₹5,550</b>.", "f": null}, {"s": "B", "t": "Profit and Loss", "q": "If an article is sold at 5/6 of its actual selling price, there is a loss of 10%. What is the profit percentage when it is sold at its actual selling price?", "o": ["12%", "20%", "10%", "8%"], "a": 3, "e": "Let CP = 100. (5/6) × SP = 90 → SP = 108.<br>Profit at the actual selling price = <b>8%</b>.", "f": null}, {"s": "B", "t": "Profit and Loss", "q": "A trader buys goods for ₹1,000. He sells one-fourth of them at a loss of 10%. At what profit percentage must he sell the rest to make an overall profit of 20%?", "o": ["30%", "25%", "33⅓%", "35%"], "a": 0, "e": "Required total SP = 1,200. One-fourth (cost ₹250) is sold for 250 × 0.9 = ₹225.<br>The rest (cost ₹750) must fetch 1,200 − 225 = ₹975 → profit = 225/750 = <b>30%</b>.", "f": null}, {"s": "B", "t": "Profit and Loss", "q": "A man bought two cows for ₹36,000 in all. He sold one at a loss of 25% and the other at a gain of 50%, and found that both were sold for the same price. The cost price of the cheaper cow is:", "o": ["₹9,000", "₹24,000", "₹12,000", "₹18,000"], "a": 2, "e": "Let the CPs be x (sold at 25% loss) and y (sold at 50% gain): 0.75x = 1.5y → x = 2y.<br>x + y = 36,000 → 3y = 36,000 → y = <b>₹12,000</b> (the other cow cost ₹24,000; each sold for ₹18,000).", "f": null}, {"s": "B", "t": "Time and Work", "q": "A, B and C can complete a work alone in 10, 12 and 15 days respectively. They start together, but A leaves after 2 days, and B leaves 3 days before the work is completed. In how many days is the whole work finished?", "o": ["8 days", "9 days", "7 days", "6 days"], "a": 2, "e": "Take the work = 60 units: A = 6, B = 5, C = 4 units/day. In the first 2 days: 2 × 15 = 30 units; 30 units remain.<br>If the total time is T days, B works (T − 5) days and C works (T − 2) days after day 2: 5(T − 5) + 4(T − 2) = 30 → 9T = 63 → <b>T = 7 days</b>.", "f": null}, {"s": "B", "t": "Time and Work", "q": "15 workers, working 8 hours a day, build a wall 120 m long in 10 days. How many days will 20 workers, working 6 hours a day, take to build a similar wall 144 m long?", "o": ["9 days", "12 days", "15 days", "10 days"], "a": 1, "e": "Man-hours per metre = (15 × 8 × 10) ÷ 120 = 10.<br>For 144 m: 1,440 man-hours ÷ (20 × 6) = <b>12 days</b>.", "f": null}, {"s": "B", "t": "Time and Work", "q": "A can finish a job in 12 days and B in 15 days. With the help of C, they finish it in 5 days and are paid ₹3,600 in all. C's share is:", "o": ["₹1,500", "₹1,200", "₹900", "₹600"], "a": 2, "e": "In 5 days A does 5/12 and B does 5/15 = 1/3 of the work. C does 1 − 5/12 − 4/12 = 3/12 = 1/4.<br>Wages are shared in proportion to work: C's share = ¼ × 3,600 = <b>₹900</b>.", "f": null}, {"s": "B", "t": "Time and Distance", "q": "Two trains start at the same time from stations A and B towards each other. After they meet, they take 9 hours and 16 hours respectively to reach B and A. The ratio of their speeds (train from A : train from B) is:", "o": ["16 : 9", "9 : 16", "3 : 4", "4 : 3"], "a": 3, "e": "If, after meeting, the trains take a and b hours to reach their destinations, then Speed of first : Speed of second = √b : √a = √16 : √9 = <b>4 : 3</b>.", "f": null}, {"s": "B", "t": "Time and Distance", "q": "Two towns are 72 km apart. Two cyclists start at the same time from the two towns towards each other at 10 km/h and 14 km/h. After how much time will they be 24 km apart for the FIRST time?", "o": ["4 hours", "3 hours", "1 hour", "2 hours"], "a": 3, "e": "They close the gap at 10 + 14 = 24 km/h. To reduce 72 km to 24 km they must cover 48 km → 48 ÷ 24 = <b>2 hours</b>. (They meet after 3 hours and are 24 km apart again after 4 hours.)", "f": null}, {"s": "B", "t": "Time and Distance", "q": "A and B start at the same time from town X towards town Y, 60 km away, at 4 km/h and 6 km/h respectively. B reaches Y, turns back at once and meets A on the way. How far from Y do they meet?", "o": ["18 km", "12 km", "15 km", "10 km"], "a": 1, "e": "When they meet, together they have covered 2 × 60 = 120 km. Time = 120 ÷ (4 + 6) = 12 hours.<br>A has covered 4 × 12 = 48 km, so they meet 60 − 48 = <b>12 km from Y</b>.", "f": null}, {"s": "B", "t": "Probability", "q": "The probability that A is selected in an interview is 1/5 and that B is selected is 2/7. The probability that exactly one of them is selected is:", "o": ["4/7", "2/35", "17/35", "13/35"], "a": 3, "e": "P(only A) = 1/5 × 5/7 = 5/35; P(only B) = 4/5 × 2/7 = 8/35.<br>P(exactly one) = 5/35 + 8/35 = <b>13/35</b>.", "f": null}, {"s": "B", "t": "Probability", "q": "Two cards are drawn at random, one after the other without replacement, from a well-shuffled pack of 52 cards. The probability that both are face cards (J, Q or K) is:", "o": ["3/13", "9/169", "11/221", "1/17"], "a": 2, "e": "There are 12 face cards. P = (12/52) × (11/51) = 132/2,652 = <b>11/221</b>. (9/169 would be the answer WITH replacement.)", "f": null}, {"s": "B", "t": "Probability", "q": "A bag contains 5 white and 3 black balls. Three balls are drawn at random. The probability that at least one of them is black is:", "o": ["3/8", "15/28", "5/28", "23/28"], "a": 3, "e": "P(no black) = ⁵C₃ ÷ ⁸C₃ = 10 ÷ 56 = 5/28.<br>P(at least one black) = 1 − 5/28 = <b>23/28</b>.", "f": null}, {"s": "B", "t": "Mirror Image", "q": "A mirror is placed on the right side of the figure shown below. Choose its correct mirror image.", "o": ["@P", "@M", "@R", "@W"], "a": 1, "e": "Mirror image: left and right interchange — the order of characters is reversed and each character is laterally inverted; top and bottom stay the same.<br>The other options are the water image, a 180° rotation and the characters only written in reverse order.", "f": {"kind": "mirror", "text": "FRAUD 47"}}, {"s": "B", "t": "Water Image", "q": "Choose the correct water image of the figure shown below.", "o": ["@M", "@R", "@P", "@W"], "a": 3, "e": "Water image: the figure is flipped <b>top to bottom</b>; the left-to-right order stays the same.<br>The others are the mirror image, a 180° rotation and a simple reversal of order.", "f": {"kind": "water", "text": "GRANT 52"}}, {"s": "B", "t": "Cubes", "q": "A large cube, painted on all its faces, is cut into 512 identical small cubes. How many small cubes have AT LEAST two faces painted?", "o": ["96", "80", "8", "72"], "a": 1, "e": "512 = 8³, so each edge has 8 cubes. Three faces painted = 8 corners. Exactly two faces = 12 edges × (8 − 2) = 72.<br>At least two faces = 8 + 72 = <b>80</b>.", "f": null}, {"s": "B", "t": "Dice", "q": "Two positions of the same die are shown. Which number is on the face opposite 3?", "o": ["1", "4", "6", "2"], "a": 2, "e": "5 is on the front in both positions. Going round 5 in the same direction (top → right): position (i) gives 3 → 1 and position (ii) gives 1 → 6. So the faces round 5 in order are 3, 1, 6, … Faces two steps apart in this ring are opposite: <b>3 ↔ 6</b>.", "f": {"kind": "dice", "a": [3, 5, 1], "b": [1, 5, 6]}}, {"s": "B", "t": "Relationship", "q": "If ‘A + B’ means A is the mother of B, ‘A − B’ means A is the brother of B, ‘A × B’ means A is the father of B and ‘A ÷ B’ means A is the sister of B, then what does ‘P + Q − R × S’ mean?", "o": ["P is the mother-in-law of S", "P is the paternal aunt of S", "P is the grandmother of S", "P is the mother of S"], "a": 2, "e": "P + Q: P is the mother of Q. Q − R: Q is the brother of R, so R is also P's child. R × S: R is the father of S.<br>So P is the mother of S's father → <b>P is the (paternal) grandmother of S</b>.", "f": null}, {"s": "B", "t": "Relationship", "q": "P's father is the only son of Q. R is the mother of Q. How is R related to P?", "o": ["Paternal grandmother", "Great-aunt", "Great-grandmother", "Maternal grandmother"], "a": 2, "e": "P's father is Q's son, so Q is P's grandfather. R is Q's mother, i.e. the mother of P's grandfather → <b>great-grandmother</b> of P.", "f": null}, {"s": "B", "t": "Coding-Decoding", "q": "If BANK is written as YZMP in a certain code, how is LOAN written in that code?", "o": ["OLZM", "NLZM", "OLAM", "OKZM"], "a": 0, "e": "Each letter is replaced by its opposite letter in the alphabet (A ↔ Z, B ↔ Y, …; letter + its pair = 27): B → Y, A → Z, N → M, K → P.<br>L → O, O → L, A → Z, N → M → <b>OLZM</b>.", "f": null}, {"s": "B", "t": "Coding-Decoding", "q": "If GOLD is written as HQOH, how is CASH written in the same code?", "o": ["DCUL", "DBTI", "ECVL", "DCVL"], "a": 3, "e": "The letters are moved forward by +1, +2, +3, +4: G→H, O→Q, L→O, D→H.<br>CASH: C+1 = D, A+2 = C, S+3 = V, H+4 = L → <b>DCVL</b>.", "f": null}, {"s": "B", "t": "Age Calculation", "q": "The sum of the present ages of a father and his son is 56 years. Four years ago, the father's age was three times the son's age. After how many years will the father be twice as old as the son?", "o": ["4 years", "6 years", "10 years", "8 years"], "a": 3, "e": "F + S = 56 and F − 4 = 3(S − 4) → F = 3S − 8 → 4S − 8 = 56 → S = 16, F = 40.<br>40 + x = 2(16 + x) → <b>x = 8 years</b>.", "f": null}, {"s": "C", "t": "Verb", "q": "Choose the correct option: By March next year, she ______ in this bank for ten years.", "o": ["will have been working", "is going to be working", "had been working", "would have been working"], "a": 0, "e": "An action continuing up to a point in the future, with a duration (‘for ten years’), takes the <b>future perfect continuous</b>: ‘will have been working’.", "f": null}, {"s": "C", "t": "Verb", "q": "Choose the correct option: No sooner ______ the bell rung than the students rushed out of the hall.", "o": ["has", "did", "was", "had"], "a": 3, "e": "‘No sooner … than’ placed at the beginning takes inversion with the past perfect: ‘No sooner <b>had</b> the bell rung than …’.", "f": null}, {"s": "C", "t": "Adverb", "q": "Choose the correct option: The bridge was ______ damaged in the flood that it had to be closed.", "o": ["too badly", "such badly", "so badly", "very bad"], "a": 2, "e": "‘<b>so</b> + adverb/adjective + that’ shows result: ‘so badly damaged that …’. ‘Such’ is used before a noun phrase, and ‘damaged’ needs the adverb ‘badly’, not the adjective ‘bad’.", "f": null}, {"s": "C", "t": "Preposition", "q": "Choose the correct preposition: All employees must abide ______ the code of conduct of the company.", "o": ["to", "by", "with", "on"], "a": 1, "e": "The fixed phrase is ‘<b>abide by</b>’ (= follow or obey a rule or decision).", "f": null}, {"s": "C", "t": "Preposition", "q": "Choose the correct preposition: The company has decided to dispense ______ the services of the agent.", "o": ["with", "from", "off", "of"], "a": 0, "e": "‘<b>Dispense with</b>’ means to manage without or get rid of something.", "f": null}, {"s": "C", "t": "Synonyms", "q": "Choose the word most similar in meaning to ERUDITE.", "o": ["Rude", "Arrogant", "Curious", "Learned"], "a": 3, "e": "<b>Erudite</b> = having or showing great knowledge gained from study → <b>learned</b>.", "f": null}, {"s": "C", "t": "Synonyms", "q": "Choose the word most similar in meaning to COPIOUS.", "o": ["Careful", "Hidden", "Scarce", "Abundant"], "a": 3, "e": "<b>Copious</b> = plentiful, in large quantity (e.g. copious notes) → <b>abundant</b>. ‘Scarce’ is its opposite.", "f": null}, {"s": "C", "t": "Antonyms", "q": "Choose the word opposite in meaning to CURTAIL.", "o": ["Reduce", "Extend", "Restrict", "Shorten"], "a": 1, "e": "<b>Curtail</b> = cut short or reduce. Opposite → <b>extend</b>. Reduce, shorten and restrict are close in meaning.", "f": null}, {"s": "C", "t": "Antonyms", "q": "Choose the word opposite in meaning to OSTENTATIOUS.", "o": ["Showy", "Modest", "Lavish", "Pretentious"], "a": 1, "e": "<b>Ostentatious</b> = designed to impress others with a show of wealth. Opposite → <b>modest</b>. Showy, pretentious and lavish are similar in meaning.", "f": null}, {"s": "C", "t": "Sentence Rearrangement", "q": "Arrange the sentences in a meaningful order:<br>P: Before GST, a trader often paid tax on tax as goods moved from one stage to the next.<br>Q: GST removed this cascading by allowing credit of the tax paid at every earlier stage.<br>R: As a result, the price paid by the final consumer contained many hidden taxes.<br>S: Such hidden taxes made Indian goods costlier and less competitive abroad.", "o": ["PRSQ", "PSRQ", "PQRS", "RPSQ"], "a": 0, "e": "P states the problem (tax on tax) → R gives its result (hidden taxes in the final price) → S ‘Such hidden taxes …’ follows R → Q gives the solution (GST and input tax credit).", "f": null}, {"s": "C", "t": "Sentence Rearrangement", "q": "Arrange the sentences in a meaningful order:<br>P: A family budget begins with a list of all the income expected in a month.<br>Q: Next, fixed expenses such as rent, school fees and loan instalments are set aside.<br>R: What remains is divided between daily needs and small savings.<br>S: Reviewing the budget at the end of the month shows where money could be saved.", "o": ["PRQS", "QPRS", "PQRS", "PQSR"], "a": 2, "e": "P begins (‘begins with’) → Q ‘Next, fixed expenses …’ → R ‘What remains …’ → S reviewing at the month-end comes last.", "f": null}, {"s": "C", "t": "Articles", "q": "Fill in the blanks with suitable articles: He bought ______ one-way ticket and reached the station ______ hour early.", "o": ["an, an", "an, a", "a, an", "a, a"], "a": 2, "e": "Articles follow the SOUND: ‘one’ begins with a ‘w’ sound (consonant) → <b>a</b> one-way ticket; ‘hour’ begins with a vowel sound (silent h) → <b>an</b> hour.", "f": null}, {"s": "C", "t": "Error Correction", "q": "Find the part with an error:<br>The auditor asked me (A) / that whether I had (B) / checked all the vouchers. (C) / No error (D)", "o": ["A", "B", "C", "No error"], "a": 1, "e": "‘Asked … that whether’ is wrong: ‘whether’ itself introduces the reported question. Correct: ‘The auditor asked me <b>whether</b> I had checked all the vouchers.’ The error is in part <b>B</b>.", "f": null}, {"s": "C", "t": "Error Correction", "q": "Find the part with an error:<br>The cashier, as well as (A) / the two clerks, (B) / were absent from the office today. (C) / No error (D)", "o": ["A", "B", "C", "No error"], "a": 2, "e": "When subjects are joined by ‘as well as’, the verb agrees with the FIRST subject (‘The cashier’ – singular). So ‘were’ should be ‘<b>was</b>’ — the error is in part <b>C</b>.", "f": null}, {"s": "C", "t": "Passage", "q": "Read the passage and answer the question.<br>Co-operatives took root in Odisha early in the twentieth century, when leaders such as Madhusudan Das urged farmers and artisans to pool their resources instead of depending on moneylenders. Today, Primary Agricultural Credit Societies give short-term crop loans at low interest, buy paddy from their members and run fertiliser outlets. Their strength, however, still depends on members who repay on time and attend meetings, because a society run only by officials soon loses the trust of the very people it was meant to serve.<br><br>According to the passage, what keeps a co-operative society strong?", "o": ["Control of the society by government officials", "Loans given at the highest possible interest", "Depending on local moneylenders for funds", "Active members who repay on time and take part"], "a": 3, "e": "The last sentence says a society's strength ‘depends on members who repay on time and attend meetings’, and that one run only by officials loses trust. So the answer is <b>active members who repay and take part</b>.", "f": null}, {"s": "D", "t": "Current Events – National", "q": "In May 2026, the Union Cabinet approved the ‘Mission for Cotton Productivity’ with an outlay of over ₹5,600 crore, aiming to raise cotton production to 498 lakh bales by 2030-31 and benefit about 32 lakh cotton farmers. The mission is named:", "o": ["Kapas Kranti", "Kapas Kanti", "Sunehra Resha", "Shwet Dhara"], "a": 1, "e": "The mission is named <b>Kapas Kanti</b>. Approved in May 2026, it aims to address low yields and quality problems through high-yielding, pest-resistant seed varieties and modern crop-production technology.", "f": null}, {"s": "D", "t": "Current Events – National", "q": "On 15 August 2026 (India's 80th Independence Day), Prime Minister Narendra Modi delivered his 13th consecutive Independence Day address from the Red Fort. With this, he is second only to which Prime Minister in the number of consecutive addresses?", "o": ["Manmohan Singh", "Atal Bihari Vajpayee", "Jawaharlal Nehru", "Indira Gandhi"], "a": 2, "e": "<b>Jawaharlal Nehru</b> delivered 17 consecutive addresses (1947–1963). Modi passed Indira Gandhi's 11 consecutive addresses (1966–1976) in 2025. Manmohan Singh delivered 10.", "f": null}, {"s": "D", "t": "Current Events – Odisha", "q": "In March 2026, Union Cooperation Minister Amit Shah launched a new State policy in Bhubaneswar, making Odisha the first State to implement such a policy after the national policy of July 2025. It is the Odisha:", "o": ["Semiconductor Policy-2026", "Logistics Policy-2026", "Tourism Policy-2026", "Cooperative Policy-2026"], "a": 3, "e": "The <b>Odisha Cooperative Policy-2026</b> (State Cooperation Policy, approved by the State Cabinet on 31 January 2026) was launched on 6 March 2026. It follows the National Cooperation Policy (July 2025) and the vision of ‘Sahkar Se Samriddhi’.", "f": null}, {"s": "D", "t": "Current Events – Odisha", "q": "In August 2026, the Odisha Cabinet approved about ₹12,458 crore, to be spent from 2026-27 to 2030-31 on 161 mega lift irrigation schemes across the State, under a project named after a woman freedom fighter. The project is the:", "o": ["Sarala Devi Mega Lift Project", "Rama Devi Mega Lift Project", "Malati Choudhury Lift Project", "Parbati Giri Mega Lift Project"], "a": 3, "e": "On 12 August 2026 the Cabinet approved the <b>Parbati Giri Mega Lift Irrigation Project</b> (₹12,458 crore, from the State's own resources) to create additional irrigation potential of about 2.62 lakh hectares. Parbati Giri was a freedom fighter and social worker from Bargarh district.", "f": null}, {"s": "D", "t": "History of Odisha", "q": "Laxman Naik, the tribal leader of Koraput who led the Quit India Movement in his area, was hanged in 1943 in which jail?", "o": ["Cuttack Jail", "Berhampur Jail", "Koraput Jail", "Sambalpur Jail"], "a": 1, "e": "Shaheed <b>Laxman Naik</b> led the procession of 21 August 1942 at the Mathili police station (then in Koraput district, now in Malkangiri). He was falsely charged with murder and was hanged in <b>Berhampur Jail</b> on 29 March 1943.", "f": null}, {"s": "D", "t": "History of Odisha", "q": "Kalapahad, who attacked Odisha in 1568 and damaged the Jagannath Temple at Puri and many other temples, was a general of the:", "o": ["Maratha rulers of Nagpur (Bhonsles)", "Vijayanagara Empire of the south", "Mughal Empire under Emperor Akbar", "Bengal Sultanate (Karrani dynasty)"], "a": 3, "e": "<b>Kalapahad</b> was a general of Sulaiman Khan Karrani, the Afghan ruler of Bengal. His invasion in 1568 ended the independent Hindu kingdom of Odisha after the death of Mukunda Deva.", "f": null}, {"s": "D", "t": "Geography of Odisha", "q": "Which is the smallest district of Odisha by area?", "o": ["Kendrapara", "Bhadrak", "Jharsuguda", "Jagatsinghpur"], "a": 3, "e": "<b>Jagatsinghpur</b> is the smallest district of Odisha by area; Mayurbhanj is the largest. Paradip port lies in Jagatsinghpur district.", "f": null}, {"s": "D", "t": "Geography of Odisha", "q": "The Hadagarh Dam in Keonjhar district of Odisha is built across which river?", "o": ["Brahmani", "Baitarani", "Budhabalanga", "Salandi"], "a": 3, "e": "The <b>Hadagarh Dam</b> is built across the <b>Salandi</b> river, a tributary of the Baitarani, in Keonjhar district.", "f": null}, {"s": "D", "t": "Indian Polity – General", "q": "Under Article 243-I of the Constitution, the State Finance Commission, which reviews the financial position of the Panchayats, is constituted every five years by the:", "o": ["President of India", "Finance Commission of India", "Chief Minister of the State", "Governor of the State"], "a": 3, "e": "Article 243-I: the <b>Governor</b> constitutes a Finance Commission every five years to review the finances of Panchayats (Article 243Y applies the same to Municipalities). The national Finance Commission is under Article 280.", "f": null}, {"s": "D", "t": "Indian Polity – General", "q": "The reports of the Comptroller and Auditor General relating to the accounts of a State are submitted to the Governor, who causes them to be laid before the State Legislature. This is provided in:", "o": ["Article 151", "Article 266", "Article 280", "Article 148"], "a": 0, "e": "<b>Article 151</b>: CAG's reports on Union accounts go to the President (to be laid before Parliament) and those on State accounts go to the Governor (to be laid before the State Legislature). Article 148 creates the office of CAG.", "f": null}, {"s": "D", "t": "Indian Polity – Odisha", "q": "The legislature of Odisha is:", "o": ["Bicameral, with a nominated Upper House", "Unicameral — it has only a Legislative Council", "Unicameral — it has only the Legislative Assembly", "Bicameral — Assembly and Legislative Council"], "a": 2, "e": "Odisha has a <b>unicameral</b> legislature — only the Legislative Assembly (147 members). Only a few States (such as Bihar, Maharashtra, Karnataka and Uttar Pradesh) have a Legislative Council; a Council can be created or abolished under Article 169.", "f": null}, {"s": "D", "t": "General Science", "q": "Myopia (short-sightedness), in which distant objects appear blurred, is corrected by using spectacles with a:", "o": ["Cylindrical lens", "Concave lens", "Convex lens", "Bifocal convex lens"], "a": 1, "e": "In myopia the image forms in front of the retina. A <b>concave (diverging) lens</b> corrects it. Hypermetropia (long-sightedness) is corrected by a convex lens; astigmatism by a cylindrical lens.", "f": null}, {"s": "D", "t": "General Science", "q": "Chlorophyll, the green pigment that traps sunlight for photosynthesis, contains which metal at the centre of its molecule?", "o": ["Magnesium", "Manganese", "Calcium", "Iron"], "a": 0, "e": "The chlorophyll molecule has a <b>magnesium</b> ion at its centre. Haemoglobin in blood has iron at its centre.", "f": null}, {"s": "D", "t": "Indian Economy", "q": "The Phillips curve, in its original form, shows an inverse relationship between:", "o": ["Tax rate and total tax revenue", "Income level and income inequality", "Inflation rate and unemployment rate", "Interest rate and demand for money"], "a": 2, "e": "The <b>Phillips curve</b> shows that lower unemployment tends to go with higher inflation, and vice versa (in the short run). Tax rate vs revenue is the Laffer curve; income vs inequality is the Kuznets curve.", "f": null}, {"s": "D", "t": "Indian Economy", "q": "When heavy government borrowing pushes up interest rates and thereby reduces private investment, the effect is called:", "o": ["Base effect", "Multiplier effect", "Wealth effect", "Crowding-out effect"], "a": 3, "e": "Government borrowing competes with private borrowers for loanable funds, raising interest rates and ‘<b>crowding out</b>’ private investment. The base effect relates to inflation figures; the multiplier effect to the rise in income from new spending.", "f": null}, {"s": "E", "t": "MS Word", "q": "In MS Word, pressing the F12 key opens the:", "o": ["Save As dialog box", "Print Preview screen", "Find and Replace dialog box", "Spelling and Grammar check"], "a": 0, "e": "<b>F12 = Save As</b>. F7 starts the spelling and grammar check; Ctrl + H opens Find and Replace; Ctrl + F2 (or Ctrl + P) shows the print preview.", "f": null}, {"s": "E", "t": "MS Word", "q": "In MS Word, the shortcut Alt + Shift + D is used to:", "o": ["Double-underline the selected text", "Insert the current date as a field", "Insert a page number at the cursor", "Delete the current paragraph"], "a": 1, "e": "<b>Alt + Shift + D</b> inserts the current date (as a DATE field); Alt + Shift + T inserts the current time and Alt + Shift + P inserts a page number.", "f": null}, {"s": "E", "t": "MS Excel", "q": "What value does the formula =INT(-7.5) return in MS Excel?", "o": ["-7", "7", "-8", "-7.5"], "a": 2, "e": "<b>INT</b> rounds a number DOWN to the nearest integer (towards minus infinity), so INT(-7.5) = <b>-8</b>. (TRUNC(-7.5) would give -7.)", "f": null}, {"s": "E", "t": "MS Excel", "q": "In MS Excel, cell A1 contains the text ‘GES’ and cell B1 contains the formula =A1+5. The result shown in B1 is:", "o": ["GES5", "#VALUE!", "#NAME?", "#REF!"], "a": 1, "e": "<b>#VALUE!</b> appears when a formula uses the wrong type of value, such as adding a number to text. #NAME? = unrecognised name or function; #REF! = invalid cell reference. To join text, use =A1&5, which gives GES5.", "f": null}, {"s": "E", "t": "MS Excel", "q": "In MS Excel, the formula =ROUNDUP(12.341, 1) returns:", "o": ["12.3", "13", "12.34", "12.4"], "a": 3, "e": "<b>ROUNDUP</b> always rounds AWAY from zero to the given number of digits: 12.341 to 1 decimal place → <b>12.4</b>. (ROUND would give 12.3 and ROUNDDOWN 12.3.)", "f": null}, {"s": "E", "t": "Internet", "q": "Sending an e-mail with a FORGED sender address, so that it appears to come from a bank or a known person, is called:", "o": ["Cookie tracking", "Bookmarking", "Spamming", "E-mail spoofing"], "a": 3, "e": "<b>E-mail spoofing</b> fakes the ‘From’ address to win the receiver's trust; it is often used in phishing. Spam is unwanted bulk e-mail.", "f": null}, {"s": "E", "t": "Internet", "q": "Transferring a file FROM your own computer TO a remote server or website (for example, attaching a scanned certificate to an online application) is called:", "o": ["Streaming", "Uploading", "Browsing", "Downloading"], "a": 1, "e": "<b>Uploading</b> sends data from your device to a server; downloading brings data from a server to your device.", "f": null}, {"s": "E", "t": "Computer Fundamentals", "q": "The hexadecimal number FF is equal to which decimal number?", "o": ["255", "155", "240", "256"], "a": 0, "e": "F = 15. FF = 15 × 16 + 15 = 240 + 15 = <b>255</b>. It is also the largest value that fits in one byte (8 bits).", "f": null}, {"s": "E", "t": "Computer Fundamentals", "q": "The clock speed of a modern computer processor (CPU) is usually expressed in:", "o": ["Gigahertz (GHz)", "Gigabytes (GB)", "Megapixels (MP)", "Bits per second (bps)"], "a": 0, "e": "The CPU clock speed — the number of cycles per second — is measured in hertz; modern processors run at a few <b>gigahertz (GHz)</b>, i.e. billions of cycles per second. GB measures storage, MP image resolution and bps data-transfer speed.", "f": null}, {"s": "E", "t": "Abbreviations", "q": "In computing, CMOS stands for:", "o": ["Common Memory On Silicon", "Computer Memory and Operating Storage", "Complementary Metal-Oxide Semiconductor", "Central Memory Output Semiconductor"], "a": 2, "e": "<b>CMOS — Complementary Metal-Oxide Semiconductor</b>, a low-power chip technology used for the BIOS settings memory and in image sensors of cameras.", "f": null}]};
+const EXAM = {
+  org: "GYANA EDUCATION SERVICE",
+  title: "OSCSC Accounts Executive Recruitment 2026",
+  test: "Mock Test - 11",
+  minutes: 120,
+  plus: 1, minus: 0
+};
+const KEY = "ges-oscsc-mock11-v1";
+const L = ["A","B","C","D"];
+const QS = DATA.qs, SECS = DATA.sections;
+const secIdx = {}; SECS.forEach((s,i)=>secIdx[s[0]]=i);
+const secRange = SECS.map(s=>{const idx=QS.map((q,i)=>q.s===s[0]?i:-1).filter(i=>i>=0);return [idx[0], idx[idx.length-1]];});
+
+let S = load() || fresh();
+const PASS="ges2026";
+function fresh(){return {stage:"login", name:"", roll:"", status:QS.map(()=>"nv"), saved:QS.map(()=>null), pending:null, cur:0, endAt:null, startedAt:null, submittedAt:null, filter:"all", fsec:"all"};}
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
+function persist(){try{localStorage.setItem(KEY, JSON.stringify(S));}catch(e){}}
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pad2(n){return String(n).padStart(2,"0");}
+
+function footer(){
+  return `<footer class="site-foot pad"><span>© 2026 <b>Gyana Education Service</b></span><span>${EXAM.title} · ${EXAM.test}</span><span>Helpline: <b>9776188019</b></span><a href="https://gyanaeducationservice.co.in/#library" style="color:#fff;font-weight:700">All mock tests</a></footer>`;
+}
+function topbar(right){
+  return `<header class="topbar pad"><div class="logo" aria-hidden="true">GES</div>
+  <div class="tb-text"><div class="tb-org">${EXAM.org}</div><div class="tb-exam">${EXAM.title} &nbsp;|&nbsp; ${EXAM.test}</div></div>
+  <div class="tb-right">${right||"Computer Based Test (CBT)"}</div></header>`;
+}
+const PHOTO = `<svg viewBox="0 0 50 58" aria-hidden="true"><rect width="50" height="58" fill="#dfe6ee"/><circle cx="25" cy="21" r="10" fill="#9fb0c3"/><path d="M6 58c2-13 10-20 19-20s17 7 19 20z" fill="#9fb0c3"/></svg>`;
+
+/* ---------- LOGIN ---------- */
+function renderLogin(){
+  app.innerHTML = `<div class="screen">${topbar()}
+  <main class="login-wrap pad"><div class="login">
+    <section class="login-info">
+      <div class="row"><span class="k">System Name</span><span class="v">C${pad2(Math.floor(Math.random()*90)+10)}7</span></div>
+      <div class="row"><span class="k">Candidate Name</span><span class="v" id="nmEcho">${esc(S.name||"Candidate")}</span></div>
+      <div class="row"><span class="k">Subject</span><span class="v">${EXAM.title}</span></div>
+      <div class="row"><span class="k">Test</span><span class="v">${EXAM.test}</span></div>
+      <div class="row"><span class="k">Duration</span><span class="v">${EXAM.minutes} Minutes</span></div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:8px">${PHOTO.replace('<svg','<svg style="width:70px;height:82px;border:1px solid #cfd8e3"')}
+      <p class="note" style="margin:0">Kindly contact the invigilator if there are any discrepancies in the name and photograph displayed on the screen or if the photograph is not yours.</p></div>
+    </section>
+    <form class="login-form" id="lf" autocomplete="off">
+      <h2>Candidate Login</h2>
+      <div class="field"><label for="nm">Candidate Name</label><input id="nm" value="${esc(S.name)}" placeholder="Enter your name" maxlength="40"></div>
+      <div class="field"><label for="rl">Roll No. / Username</label><input id="rl" value="${esc(S.roll)}" placeholder="e.g. GES2026001" maxlength="20"></div>
+      <div class="field"><label for="pw">Password</label><input id="pw" type="password" value="" placeholder="Enter the password given with the test link" autocomplete="off"></div><p id="pwErr" style="display:none;color:#c0392b;font-weight:700;margin:-4px 0 8px">Incorrect password. Please type the password given with the test link.</p>
+      <button class="btn btn-primary" type="submit">Sign In</button>
+      <p class="note">This is a practice test by Gyana Education Service. Type the password given with the test link and click Sign In. Your progress is kept on this device, so you can reload the page and continue.</p>
+    </form>
+  </div></main>${footer()}</div>`;
+  $("#nm").addEventListener("input",e=>{$("#nmEcho").textContent=e.target.value||"Candidate";});
+  $("#lf").addEventListener("submit",e=>{e.preventDefault();if(($("#pw").value||"").trim().toLowerCase()!==PASS){$("#pwErr").style.display="block";$("#pw").focus();return;}S.name=($("#nm").value.trim()||"Candidate");S.roll=($("#rl").value.trim()||"GES2026001");S.stage="instr";persist();render();});
+}
+
+/* ---------- INSTRUCTIONS ---------- */
+function legendItems(){
+  return `<div class="legend-list">
+  <div><span class="st nv">1</span>You have not visited the question yet.</div>
+  <div><span class="st na">3</span>You have not answered the question.</div>
+  <div><span class="st an">5</span>You have answered the question.</div>
+  <div><span class="st mk">7</span>You have NOT answered the question, but have marked the question for review.</div>
+  <div><span class="st am">9</span>The question(s) "Answered and Marked for Review" will be considered for evaluation.</div></div>`;
+}
+function patternTable(){
+  let rows = SECS.map((s,i)=>{const n=secRange[i][1]-secRange[i][0]+1;return `<tr><td>${s[1]}</td><td class="n">${secRange[i][0]+1}–${secRange[i][1]+1}</td><td class="n">${n}</td><td class="n">${n*EXAM.plus}</td></tr>`}).join("");
+  return `<div class="tbl-wrap"><table class="pattern"><thead><tr><th>Section</th><th>Q. Nos.</th><th>Questions</th><th>Marks</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td><td></td><td class="n"><b>${QS.length}</b></td><td class="n"><b>${QS.length*EXAM.plus}</b></td></tr></tbody></table></div>`;
+}
+function instrHTML(){
+  return `<h3>General Instructions</h3><ol>
+  <li>Total duration of the examination is <b>${EXAM.minutes} minutes</b>. There are <b>${QS.length} multiple-choice questions</b>, each with four options and only one correct answer.</li>
+  <li>Each correct answer carries <b>${EXAM.plus} mark</b>. There is <b>no negative marking</b> for wrong answers.</li>
+  <li>The clock is set at the server (here: your device). The countdown timer in the top right corner of the screen shows the time remaining. When the timer reaches zero, the examination ends by itself; you will not need to submit it.</li>
+  <li>The Question Palette on the right shows the status of each question using one of the following symbols:</li></ol>
+  ${legendItems()}
+  <ol start="5"><li>You can click on the "&gt;" arrow / Question Palette button (on small screens) to show or hide the palette.</li></ol>
+  <h3>Navigating to a Question</h3><ol start="6">
+  <li>To answer a question: click the question number in the Question Palette to go to that question directly. <b>Note that using this option does NOT save your answer to the current question.</b></li>
+  <li>Click <b>Save &amp; Next</b> to save your answer for the current question and then go to the next question.</li>
+  <li>Click <b>Mark for Review &amp; Next</b> to save your answer for the current question, mark it for review, and then go to the next question.</li></ol>
+  <h3>Answering a Question</h3><ol start="9">
+  <li>To select an answer, click the button of one of the options. To deselect your chosen answer, click the button of the chosen option again or click <b>Clear Response</b>.</li>
+  <li>To change a chosen answer, click the button of another option. To save your answer, you MUST click <b>Save &amp; Next</b>.</li>
+  <li>To mark a question for review, click <b>Mark for Review &amp; Next</b>. If an answer is selected for a question that is Marked for Review, that answer will be considered in the evaluation.</li></ol>
+  <h3>Navigating through Sections</h3><ol start="12">
+  <li>Sections are displayed on the top bar of the screen. Questions in a section can be viewed by clicking the section name. The section you are currently viewing is highlighted.</li>
+  <li>After clicking <b>Save &amp; Next</b> on the last question of a section, you will automatically be taken to the first question of the next section.</li>
+  <li>You can move between sections and questions at any time during the examination.</li></ol>
+  <h3>Pattern of this Mock Test</h3>${patternTable()}`;
+}
+function renderInstr(){
+  app.innerHTML = `<div class="screen">${topbar(`Candidate: <b>${esc(S.name)}</b>`)}
+  <main class="instr pad"><div class="instr-card">
+    <div class="instr-head"><span>Instructions — Please read carefully</span><span class="lang">View in: <select aria-label="Language"><option>English</option></select></span></div>
+    <div class="instr-body">${instrHTML()}</div>
+    <div class="instr-foot">
+      <label class="declare"><input type="checkbox" id="agree"><span>I have read and understood the instructions. All computer hardware allotted to me is in proper working condition. I declare that I am not in possession of / not wearing / not carrying any prohibited gadget like mobile phone, Bluetooth device etc. or any prohibited material with me into the examination hall. I agree that in case of not adhering to the instructions, I shall be liable to be debarred from this test and/or to disciplinary action.</span></label>
+      <div class="instr-actions"><button class="btn" id="back">&lt; Previous</button><button class="btn btn-primary" id="go" disabled>I am ready to begin</button></div>
+    </div></div></main>${footer()}</div>`;
+  $("#agree").addEventListener("change",e=>{$("#go").disabled=!e.target.checked;});
+  $("#back").onclick=()=>{S.stage="login";persist();render();};
+  $("#go").onclick=()=>{try{const de=document.documentElement; if(de.requestFullscreen) de.requestFullscreen().catch(()=>{});}catch(e){} S.stage="exam";S.startedAt=Date.now();S.endAt=Date.now()+EXAM.minutes*60000;S.cur=0;visit(0);persist();render();};
+}
+
+/* ---------- EXAM ---------- */
+let tick=null;
+function visit(i){ if(S.status[i]==="nv") S.status[i]="na"; S.cur=i; S.pending=S.saved[i]; }
+function counts(from=0,to=QS.length-1){
+  const c={an:0,na:0,nv:0,mk:0,am:0};
+  for(let i=from;i<=to;i++) c[S.status[i]]++;
+  return c;
+}
+function figHTML(q){
+  const f=q.f; if(!f) return "";
+  if(f.kind==="mirror") return `<div class="fig"><span class="word">${esc(f.text)}</span><span class="mirror-line"><span>M</span><i></i><span>N</span></span></div>`;
+  if(f.kind==="water") return `<div class="fig"><div class="water-wrap"><span class="word">${esc(f.text)}</span><div class="water-line"></div><span class="note" style="text-align:center">water surface</span></div></div>`;
+  if(f.kind==="dice") return `<div class="fig dice"><figure>${dieSVG(f.a)}<figcaption>Position (i)</figcaption></figure><figure>${dieSVG(f.b)}<figcaption>Position (ii)</figcaption></figure></div>`;
+  return "";
+}
+function dieSVG([top,front,right]){
+  return `<svg viewBox="0 0 120 120" role="img" aria-label="Die showing ${top} on top, ${front} in front, ${right} on the right">
+  <polygon points="20,38 60,18 100,38 60,58" fill="#dbe8f6" stroke="#13294b" stroke-width="2"/>
+  <polygon points="20,38 60,58 60,108 20,88" fill="#ffffff" stroke="#13294b" stroke-width="2"/>
+  <polygon points="60,58 100,38 100,88 60,108" fill="#c3d6ec" stroke="#13294b" stroke-width="2"/>
+  <text x="60" y="44" text-anchor="middle" font-size="17" font-weight="700" fill="#13294b" font-family="Arial">${top}</text>
+  <text x="40" y="81" text-anchor="middle" font-size="20" font-weight="700" fill="#13294b" font-family="Arial">${front}</text>
+  <text x="80" y="81" text-anchor="middle" font-size="20" font-weight="700" fill="#13294b" font-family="Arial">${right}</text></svg>`;
+}
+function optHTML(q,o){
+  if(o[0]==="@" && q.f){
+    const t=q.f.text, code=o[1];
+    if(code==="P") return `<span class="optfig">${esc(t.split("").reverse().join(""))}</span>`;
+    return `<span class="optfig ${code}">${esc(t)}</span>`;
+  }
+  return o;
+}
+function secOf(i){return secIdx[QS[i].s];}
+function renderExam(){
+  const i=S.cur, q=QS[i], si=secOf(i), [a,b]=secRange[si], c=counts();
+  const tabs=SECS.map((s,k)=>`<button class="tab ${k===si?"on":""}" data-sec="${k}" title="${s[1]}: Q${secRange[k][0]+1}–${secRange[k][1]+1}">${s[1]}</button>`).join("");
+  let grid=""; for(let k=a;k<=b;k++) grid+=`<button class="st ${S.status[k]} ${k===i?"cur":""}" data-q="${k}" aria-label="Question ${k+1}">${k+1}</button>`;
+  const opts=q.o.map((o,k)=>`<label class="opt ${S.pending===k?"sel":""}"><input type="radio" name="opt" value="${k}" ${S.pending===k?"checked":""}><span>${optHTML(q,o)}</span></label>`).join("");
+  app.innerHTML = `<div class="exam">${topbar(`Candidate: <b>${esc(S.name)}</b> &nbsp;|&nbsp; Roll No: ${esc(S.roll)}`)}
+  <div class="exam-main">
+    <section class="qpane">
+      <div class="secbar pad"><span class="lbl">Sections</span><div class="tabs">${tabs}</div>
+        <span class="timer" id="timer">Time Left: <b>--:--</b></span>
+        <button class="btn palette-toggle" id="ptog" aria-controls="pal">Question Palette ›</button></div>
+      <div class="qtype pad"><span>Question Type: <b>MCQ</b></span><span class="mk">Marks for correct answer: <span>${EXAM.plus}</span> &nbsp;|&nbsp; Negative Marks: <em>${EXAM.minus}</em></span></div>
+      <div class="qhead pad"><h2>Question No. ${i+1}</h2><span class="lang">View in: <select aria-label="Language"><option>English</option></select></span></div>
+      <div class="qbody pad"><div class="qtext">${q.q}</div>${figHTML(q)}<div class="opts" role="radiogroup" aria-label="Options">${opts}</div></div>
+      <div class="actions pad"><div class="l"><button class="btn" id="mark">Mark for Review &amp; Next</button><button class="btn" id="clear">Clear Response</button></div>
+        <button class="btn btn-primary" id="save">Save &amp; Next</button></div>
+    </section>
+    <aside class="palette" id="pal">
+      <div class="cand">${PHOTO}<div style="flex:1;min-width:0"><div class="nm">${esc(S.name)}</div><div class="roll">Roll No: ${esc(S.roll)}</div></div><button class="btn palette-toggle" id="pclose" aria-label="Close palette">×</button></div>
+      <div class="legend">
+        <div class="it"><span class="st sm an">${c.an}</span>Answered</div>
+        <div class="it"><span class="st sm na">${c.na}</span>Not Answered</div>
+        <div class="it"><span class="st sm nv">${c.nv}</span>Not Visited</div>
+        <div class="it"><span class="st sm mk">${c.mk}</span>Marked for Review</div>
+        <div class="it wide"><span class="st sm am">${c.am}</span>Answered &amp; Marked for Review (will also be evaluated)</div>
+      </div>
+      <div class="pal-sec">${SECS[si][1]}</div>
+      <div class="pal-choose">Choose a Question</div>
+      <div class="grid">${grid}</div>
+      <div class="pal-foot"><button class="btn" id="qp">Question Paper</button><button class="btn" id="ins">Instructions</button><button class="btn btn-green" id="sub">Submit</button></div>
+    </aside>
+  </div>${footer()}</div>`;
+  app.querySelectorAll('input[name="opt"]').forEach(r=>{
+    r.addEventListener("click",e=>{const v=+e.target.value; if(S.pending===v){S.pending=null;e.target.checked=false;} else S.pending=v; app.querySelectorAll(".opt").forEach((l,k)=>l.classList.toggle("sel",S.pending===k)); persist();});
+  });
+  app.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{go(secRange[+t.dataset.sec][0]);});
+  app.querySelectorAll(".grid .st").forEach(t=>t.onclick=()=>{go(+t.dataset.q);});
+  $("#save").onclick=()=>{ if(S.pending!==null){S.saved[i]=S.pending;S.status[i]="an";} else {S.saved[i]=null;S.status[i]="na";} next(); };
+  $("#mark").onclick=()=>{ if(S.pending!==null){S.saved[i]=S.pending;S.status[i]="am";} else {S.saved[i]=null;S.status[i]="mk";} next(); };
+  $("#clear").onclick=()=>{ S.pending=null; S.saved[i]=null; S.status[i]="na"; persist(); renderExam(); };
+  $("#sub").onclick=()=>confirmSubmit();
+  $("#qp").onclick=()=>showQP();
+  $("#ins").onclick=()=>modal("Instructions", instrHTML(), `<button class="btn btn-primary" data-close>Close</button>`);
+  $("#ptog").onclick=()=>$("#pal").classList.add("open");
+  $("#pclose").onclick=()=>$("#pal").classList.remove("open");
+  updateTimer();
+}
+function go(k){ visit(k); persist(); renderExam(); const qb=$(".qbody"); if(qb) qb.scrollTop=0; }
+function next(){ go(S.cur < QS.length-1 ? S.cur+1 : 0); }
+function updateTimer(){
+  const left=Math.max(0, S.endAt-Date.now()), m=Math.floor(left/60000), s=Math.floor(left/1000)%60;
+  const t=$("#timer"); if(t){ t.innerHTML=`Time Left: <b>${pad2(m)}:${pad2(s)}</b>`; t.classList.toggle("low", left<5*60000); }
+  if(S.stage==="exam"){
+    if(left<=10*60000 && left>5*60000 && !S.w10){ S.w10=true; persist(); toast("Only 10 minutes left. Review your marked questions."); }
+    if(left<=5*60000 && left>0 && !S.w5){ S.w5=true; persist(); toast("Only 5 minutes left! The test will be submitted automatically at 00:00."); }
+  }
+  if(left<=0 && S.stage==="exam"){ finish(true); }
+}
+
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status"); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),6000); }
+/* ---------- MODALS ---------- */
+function modal(title, body, foot){
+  const d=document.createElement("div"); d.className="scrim";
+  d.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-h"><span>${title}</span><button data-close aria-label="Close">×</button></div><div class="modal-b">${body}</div>${foot?`<div class="modal-f">${foot}</div>`:""}</div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click",e=>{ if(e.target===d || e.target.hasAttribute("data-close")) d.remove(); });
+  return d;
+}
+function summaryTable(){
+  let rows="", T={an:0,na:0,nv:0,mk:0,am:0,n:0};
+  SECS.forEach((s,k)=>{const [a,b]=secRange[k], c=counts(a,b), n=b-a+1; for(const x in c) T[x]+=c[x]; T.n+=n;
+    rows+=`<tr><td>${s[1]}</td><td>${n}</td><td>${c.an}</td><td>${c.na}</td><td>${c.mk}</td><td>${c.am}</td><td>${c.nv}</td></tr>`;});
+  rows+=`<tr class="tot"><td>Total</td><td>${T.n}</td><td>${T.an}</td><td>${T.na}</td><td>${T.mk}</td><td>${T.am}</td><td>${T.nv}</td></tr>`;
+  return `<div class="tbl-wrap"><table class="sumtbl"><thead><tr><th>Section Name</th><th>No. of Questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Answered &amp; Marked for Review (will be evaluated)</th><th>Not Visited</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function confirmSubmit(){
+  const d=modal("Exam Summary", summaryTable()+`<p style="margin:14px 0 0;font-weight:700;text-align:center">Are you sure you want to submit for final marking? No changes will be allowed after submission.</p>`,
+    `<button class="btn" data-close>No</button><button class="btn btn-primary" id="yes">Yes</button>`);
+  $("#yes",d).onclick=()=>{d.remove(); finish(false);};
+}
+function showQP(){
+  const body=QS.map((q,k)=>`<div class="qp-item"><span class="n">Q${k+1}.</span> <span class="note">[${SECS[secOf(k)][1]}]</span><div>${q.q}</div>${figHTML(q)}<div class="note">${q.o.map((o,j)=>`(${j+1}) ${q.f&&o[0]==="@"?optHTML(q,o):o}`).join(" &nbsp; ")}</div></div>`).join("");
+  modal("Question Paper", body, `<button class="btn btn-primary" data-close>Close</button>`);
+}
+function finish(auto){
+  if(S.stage!=="exam") return;
+  S.stage="result"; S.submittedAt=Math.min(Date.now(), S.endAt); persist();
+  clearInterval(tick); tick=null;
+  render();
+  if(auto) modal("Time Over", `<p>Your time is over. The test has been submitted automatically.</p>`, `<button class="btn btn-primary" data-close>View Result</button>`);
+}
+
+/* ---------- RESULT ---------- */
+function evalAll(){
+  const per=SECS.map(()=>({n:0,c:0,w:0,u:0}));
+  let c=0,w=0,u=0;
+  QS.forEach((q,k)=>{const p=per[secOf(k)]; p.n++; const a=S.saved[k];
+    if(a===null||a===undefined){u++;p.u++;} else if(a===q.a){c++;p.c++;} else {w++;p.w++;}});
+  return {c,w,u,per,score:c*EXAM.plus-w*EXAM.minus};
+}
+function fmtDur(ms){const t=Math.round(ms/1000);return `${Math.floor(t/60)} min ${pad2(t%60)} s`;}
+function renderResult(){
+  const R=evalAll(), att=R.c+R.w, acc=att?Math.round(R.c/att*100):0, pct=R.score/QS.length;
+  const C=2*Math.PI*62;
+  const verdict = R.c===QS.length?"Outstanding! A perfect score — every question correct. Keep up the practice with the next mock.":pct>=0.75?"Excellent! You are well prepared — keep revising the explanations of the few you missed.":
+    pct>=0.6?"Good attempt. Focus on the sections with the lowest score below, then take the next mock.":
+    pct>=0.4?"Fair. Read every explanation below carefully; most misses come from concepts that repeat in the real exam.":
+    "Keep practising. Study the explanations below section by section and retake the test after revision.";
+  const bars=SECS.map((s,k)=>{const p=R.per[k], v=p.c/p.n*100; return `<div class="sb"><span>${s[1]}</span><span class="bar" role="img" aria-label="${p.c} of ${p.n}"><i style="width:${v}%"></i></span><span class="pc">${p.c}/${p.n}</span></div>`;}).join("");
+  const sec=SECS.map((s,k)=>{const p=R.per[k];return `<tr><td>${s[1]}</td><td>${p.n}</td><td>${p.c+p.w}</td><td style="color:var(--ok);font-weight:700">${p.c}</td><td style="color:var(--bad);font-weight:700">${p.w}</td><td>${p.u}</td><td><b>${p.c*EXAM.plus-p.w*EXAM.minus}</b></td></tr>`}).join("");
+  app.innerHTML = `<div class="screen">${topbar(`Candidate: <b>${esc(S.name)}</b> &nbsp;|&nbsp; Roll No: ${esc(S.roll)}`)}
+  <main class="result pad">
+    <section class="rcard">
+      <div class="rhead"><h2>Score Card — ${EXAM.test}</h2><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Submitted: ${new Date(S.submittedAt).toLocaleString("en-IN")}</span><span class="ractions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("I scored "+R.score+"/"+QS.length+" in the GES OSCSC Accounts Executive 2026 "+EXAM.test+" (TCS pattern CBT). Try it free: "+location.href.split("#")[0])}">Share score</a><button class="btn" id="print">Print / Save PDF</button><button class="btn" id="logout">Logout</button></span></span></div>
+      <div class="score-row">
+        <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e3e6ea" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="#1167b1" stroke-width="14" stroke-dasharray="${C*pct} ${C}" stroke-linecap="butt"/></svg>
+          <div class="c"><div><b>${R.score}</b><span>out of ${QS.length}</span></div></div></div>
+        <div class="stats">
+          <div class="stat ok"><div class="k">Correct</div><div class="v">${R.c}</div></div>
+          <div class="stat bad"><div class="k">Wrong</div><div class="v">${R.w}</div></div>
+          <div class="stat"><div class="k">Not attempted</div><div class="v">${R.u}</div></div>
+          <div class="stat"><div class="k">Accuracy</div><div class="v">${acc}%</div></div>
+          <div class="stat"><div class="k">Time taken</div><div class="v" style="font-size:16px">${fmtDur(S.submittedAt-S.startedAt)}</div></div>
+          <div class="stat"><div class="k">Percentage</div><div class="v">${(pct*100).toFixed(1)}%</div></div>
+        </div>
+      </div>
+      <div class="verdict">${verdict}</div>
+      ${topicsHTML()}
+      <div class="secbars">${bars}</div>
+      <div class="pad" style="padding-bottom:16px"><div class="tbl-wrap"><table class="sumtbl"><thead><tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Not attempted</th><th>Score</th></tr></thead><tbody>${sec}</tbody></table></div></div>
+      <div class="cta"><span>Want more full-length mock tests, PYQs and daily practice for <b>OSCSC Accounts Executive 2026</b>? Join the GES preparation group.</span>
+        <span class="ractions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/919776188019?text=${encodeURIComponent("Hello Sir, I took the GES OSCSC "+EXAM.test+" and scored "+R.score+"/"+QS.length+". I want to join the OSCSC preparation group.")}">Join on WhatsApp</a></span></div>
+    </section>
+    <section class="rcard" id="sols">
+      <div class="rhead"><h2>Solutions &amp; Explanations</h2><button class="btn" id="retake">Retake Test</button></div>
+      <div class="filters" id="filters"></div>
+      <div id="sollist"></div>
+    </section>
+  </main>${footer()}</div>`;
+  $("#print").onclick=()=>{ try{ window.print(); }catch(e){} };
+  $("#logout").onclick=()=>{
+    const d=modal("Logout", `<p>You will be logged out and this result will be cleared from this device. The next candidate can then sign in with a new name.</p>`, `<button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="lo">Logout</button>`);
+    $("#lo",d).onclick=()=>{S=fresh(); try{localStorage.removeItem(KEY);}catch(e){} d.remove(); render();};
+  };
+  $("#retake").onclick=()=>{
+    const d=modal("Retake Test", `<p>Your current answers and score will be cleared and a fresh 120-minute test will start from the login screen.</p>`, `<button class="btn" data-close>Cancel</button><button class="btn btn-primary" id="rt">Clear and retake</button>`);
+    $("#rt",d).onclick=()=>{const nm=S.name, rl=S.roll; S=fresh(); S.name=nm; S.roll=rl; persist(); d.remove(); render(); window.scrollTo(0,0);};
+  };
+  renderSolutions();
+}
+function topicsHTML(){
+  const m={};
+  QS.forEach((q,k)=>{ const a=S.saved[k]; const miss = a===null||a===undefined||a!==q.a; const t=q.t.replace(/\s*\(.*\)$/,"").replace(/\s*–.*$/,""); if(!m[t]) m[t]={miss:0,n:0}; m[t].n++; if(miss) m[t].miss++; });
+  const list=Object.entries(m).filter(([t,v])=>v.miss>0).sort((x,y)=>y[1].miss-x[1].miss||x[0].localeCompare(y[0])).slice(0,12);
+  if(!list.length) return `<div class="topics"><h3>Topics to revise</h3><p class="note">No weak topics — every question was answered correctly!</p></div>`;
+  return `<div class="topics"><h3>Topics to revise (wrong or not attempted)</h3><div class="tchips">${list.map(([t,v])=>`<span class="tchip">${esc(t)} · <b>${v.miss}/${v.n}</b></span>`).join("")}</div></div>`;
+}
+function renderSolutions(){
+  const F=[["all","All"],["wrong","Wrong"],["skip","Not attempted"],["right","Correct"]];
+  const secs=[["all","All sections"]].concat(SECS.map(s=>[s[0],s[1]]));
+  $("#filters").innerHTML = F.map(f=>`<button class="chip ${S.filter===f[0]?"on":""}" data-f="${f[0]}">${f[1]}</button>`).join("") +
+    `<span style="width:10px"></span>` + secs.map(s=>`<button class="chip ${S.fsec===s[0]?"on":""}" data-s="${s[0]}">${s[1]}</button>`).join("");
+  $("#filters").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;persist();renderSolutions();});
+  $("#filters").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.fsec=b.dataset.s;persist();renderSolutions();});
+  let html="";
+  QS.forEach((q,k)=>{
+    const a=S.saved[k], st = a===null||a===undefined ? "skip" : (a===q.a?"right":"wrong");
+    if(S.filter!=="all" && S.filter!==st) return;
+    if(S.fsec!=="all" && S.fsec!==q.s) return;
+    const pill = st==="right"?`<span class="pill ok">Correct +${EXAM.plus}</span>`:st==="wrong"?`<span class="pill bad">Wrong</span>`:`<span class="pill skip">Not attempted</span>`;
+    const opts=q.o.map((o,j)=>{const cls=j===q.a?"right":(j===a?"wrong":""); const tag=j===q.a?"Correct answer":(j===a?"Your answer":""); return `<div class="sopt ${cls}"><span class="L">${j+1}.</span><span>${optHTML(q,o)}</span>${tag?`<span class="tag">${tag}${j===q.a&&j===a?" · Your answer":""}</span>`:""}</div>`;}).join("");
+    html+=`<article class="sol"><div class="sol-top"><span><b style="color:var(--ink)">Q${k+1}</b> · ${SECS[secOf(k)][1]} · ${q.t}</span>${pill}</div>
+      <div class="qtext">${q.q}</div>${figHTML(q)}<div class="sopts">${opts}</div><div class="exp"><h4>Explanation</h4>${q.e}</div></article>`;
+  });
+  $("#sollist").innerHTML = html || `<p class="empty">No questions match this filter.</p>`;
+}
+
+/* ---------- ROUTER ---------- */
+const app=$("#app");
+function render(){
+  window.scrollTo(0,0);
+  if(S.stage==="exam" && S.endAt && Date.now()>=S.endAt){ finish(true); return; }
+  if(S.stage==="login") renderLogin();
+  else if(S.stage==="instr") renderInstr();
+  else if(S.stage==="exam"){ if(S.pending===undefined) S.pending=S.saved[S.cur]; renderExam(); if(!tick) tick=setInterval(updateTimer,1000); }
+  else renderResult();
+}
+render();
+</script>
+</body>
+</html>
