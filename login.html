@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Log in · Gyana Education Service</title>
+<meta name="claude:search" content="Student login page with tabs to log in, create an account with name, phone, email and password, or reset a forgotten password.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D2B5E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/ges.css">
+</head>
+<body>
+<div id="site-head"></div>
+<main class="wrap page" style="max-width:520px">
+  <div class="panel">
+    <div class="tabs" id="tabs" style="margin-top:0">
+      <button class="chip" data-t="in" aria-pressed="true">Log in</button>
+      <button class="chip" data-t="up" aria-pressed="false">Create account</button>
+      <button class="chip" data-t="fp" aria-pressed="false">Forgot password</button>
+    </div>
+    <div id="msg"></div>
+    <form id="f-in">
+      <div class="field"><label for="in-e">Email</label><input id="in-e" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="in-p">Password</label><input id="in-p" type="password" autocomplete="current-password" required></div>
+      <button class="btn primary" type="submit" style="width:100%">Log in</button>
+    </form>
+    <form id="f-up" class="hide">
+      <div class="field"><label for="up-n">Full name</label><input id="up-n" autocomplete="name" required maxlength="80"></div>
+      <div class="field"><label for="up-m">Mobile number</label><input id="up-m" type="tel" inputmode="numeric" autocomplete="tel" required pattern="[0-9+ ]{10,14}" maxlength="14"></div>
+      <div class="field"><label for="up-e">Email</label><input id="up-e" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="up-p">Choose a password (6 or more characters)</label><input id="up-p" type="password" autocomplete="new-password" minlength="6" required></div>
+      <button class="btn primary" type="submit" style="width:100%">Create account</button>
+    </form>
+    <form id="f-fp" class="hide">
+      <p class="muted">Enter your email. We'll send a link to set a new password.</p>
+      <div class="field"><label for="fp-e">Email</label><input id="fp-e" type="email" autocomplete="email" required></div>
+      <button class="btn primary" type="submit" style="width:100%">Send link</button>
+    </form>
+    <form id="f-new" class="hide">
+      <p>Set your new password.</p>
+      <div class="field"><label for="new-p">New password</label><input id="new-p" type="password" autocomplete="new-password" minlength="6" required></div>
+      <button class="btn primary" type="submit" style="width:100%">Save password</button>
+    </form>
+  </div>
+</main>
+<footer id="site-foot"></footer>
+<script src="config.js"></script>
+<script src="assets/ges.js"></script>
+<script>
+{
+  const { api, esc } = GES;
+  const msg = (t, k = "bad") => (document.getElementById("msg").innerHTML = t ? '<div class="msg ' + k + '">' + esc(t) + "</div>" : "");
+  const show = (t) => { ["in", "up", "fp", "new"].forEach((x) => document.getElementById("f-" + x).classList.toggle("hide", x !== t)); document.querySelectorAll("#tabs [data-t]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === t)); msg(""); };
+  document.getElementById("tabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) show(b.dataset.t); };
+  const busy = async (form, fn) => { const b = form.querySelector("button[type=submit]"); b.disabled = true; try { await fn(); } catch (e) { msg(e.message); } finally { b.disabled = false; } };
+  document.getElementById("f-in").onsubmit = (e) => { e.preventDefault(); busy(e.target, async () => { await api.signIn(document.getElementById("in-e").value, document.getElementById("in-p").value); location.href = GES.nextPage(); }); };
+  document.getElementById("f-up").onsubmit = (e) => { e.preventDefault(); busy(e.target, async () => {
+    const r = await api.signUp({ name: document.getElementById("up-n").value.trim(), phone: document.getElementById("up-m").value.trim(), email: document.getElementById("up-e").value, password: document.getElementById("up-p").value });
+    if (r.confirm) { show("in"); msg("Account created. Please open the link we emailed you, then log in.", "ok"); } else location.href = GES.nextPage();
+  }); };
+  document.getElementById("f-fp").onsubmit = (e) => { e.preventDefault(); busy(e.target, async () => { await api.resetPassword(document.getElementById("fp-e").value); msg("If this email has an account, a reset link is on its way. Check spam too.", "ok"); }); };
+  document.getElementById("f-new").onsubmit = (e) => { e.preventDefault(); busy(e.target, async () => { await api.updatePassword(document.getElementById("new-p").value); msg("Password saved. You're logged in.", "ok"); setTimeout(() => (location.href = "my.html"), 1200); }); };
+  (async () => {
+    const { me } = await GES.layout("login");
+    if (/type=recovery|#reset/.test(location.hash)) { show("new"); return; }
+    if (me) { msg("You are already logged in as " + me.email + ".", "info"); }
+  })();
+}
+</script>
+</body>
+</html>

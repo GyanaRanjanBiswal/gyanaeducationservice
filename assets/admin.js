@@ -1,0 +1,375 @@
+/* Gyana Education Service: admin page (upload, arrange, publish, updates, students, settings). */
+{
+  const { api, esc, KINDS, CATS, rupee, fmtDate, today, dialog, confirmBox, toast } = GES;
+  const $ = (s, el = document) => el.querySelector(s);
+  const main = $("#main");
+  let site, sections = [], items = [], tab = (location.hash || "#items").slice(1);
+
+  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["settings", "Site settings"]];
+  function shell(inner) {
+    main.innerHTML = `<h1>Admin</h1><div class="adm-tabs">${TABS.map(([k, t]) => `<button class="chip" style="color:var(--fg);border-color:var(--line)" data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join("")}</div><div id="pane">${inner || ""}</div>`;
+    main.querySelector(".adm-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; history.replaceState(null, "", "#" + tab); render(); } };
+  }
+  const pane = () => $("#pane");
+  async function refresh() { [sections, items] = await Promise.all([api.listSections(), api.listItems(true)]); }
+
+  // ---------------- Items ----------------
+  function itemsPane() {
+    const groups = sections.map((s) => ({ s, list: items.filter((i) => i.section_id === s.id) }));
+    const loose = items.filter((i) => !sections.some((s) => s.id === i.section_id));
+    if (loose.length) groups.push({ s: { id: null, name: "No section" }, list: loose });
+    pane().innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <button class="btn primary" id="add">Add new item</button>
+        <input id="find" type="search" placeholder="Search your items" aria-label="Search your items" style="max-width:320px">
+        <span class="muted small">${items.length} items · use ↑ ↓ to change the order students see</span></div>
+      ${groups.map((g) => `<section class="panel" style="margin-bottom:14px"><h2 style="font-size:19px">${esc(g.s.name)}</h2>
+        ${g.list.length ? g.list.map((i, k) => `<div class="adm-row" data-row="${esc(i.id)}" data-text="${esc((i.title + " " + (i.exams || []).join(" ")).toLowerCase())}">
+          <div class="t">${esc(i.title)}<small>${esc(KINDS[i.kind] || i.kind)} · ${esc(rupee(i.price))}${(i.exams || []).length ? " · " + esc(i.exams.join(", ")) : ""}${i.kind !== "mock" && i.kind !== "bundle" && i.kind !== "link" && !i.file_path ? " · no PDF yet" : ""}</small></div>
+          <span class="tag ${i.published ? "ok" : "bad"}">${i.published ? "Shown" : "Hidden"}</span>
+          <button class="btn sm" data-up="${esc(i.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+          <button class="btn sm" data-down="${esc(i.id)}" ${k === g.list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+          <button class="btn sm" data-pub="${esc(i.id)}">${i.published ? "Hide" : "Show"}</button>
+          <button class="btn sm" data-edit="${esc(i.id)}">Edit</button>
+          <a class="btn sm" href="item.html#${esc(i.id)}">View</a>
+          <button class="btn sm danger" data-del="${esc(i.id)}">Delete</button></div>`).join("") : '<p class="muted">Empty</p>'}</section>`).join("")}`;
+    $("#add").onclick = () => itemForm(null);
+    $("#find").oninput = (e) => { const w = e.target.value.toLowerCase(); pane().querySelectorAll("[data-row]").forEach((r) => (r.style.display = r.dataset.text.includes(w) ? "" : "none")); };
+    pane().onclick = async (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const id = b.dataset.up || b.dataset.down || b.dataset.pub || b.dataset.edit || b.dataset.del; if (!id) return;
+      const item = items.find((i) => i.id === id);
+      try {
+        if (b.dataset.edit) return itemForm(item);
+        if (b.dataset.pub) { await api.saveItem({ id, published: !item.published }); toast(item.published ? "Hidden from students" : "Now shown to students"); }
+        if (b.dataset.del) {
+          if (!(await confirmBox("Delete this item?", `"${item.title}" and its file will be removed. Students who bought it lose access. This can't be undone.`, "Delete", true))) return;
+          await api.deleteItem(id); toast("Deleted");
+        }
+        if (b.dataset.up || b.dataset.down) {
+          const list = items.filter((i) => (i.section_id ?? null) === (item.section_id ?? null));
+          const k = list.indexOf(item), j = b.dataset.up ? k - 1 : k + 1; if (j < 0 || j >= list.length) return;
+          [list[k], list[j]] = [list[j], list[k]];
+          await api.saveOrder(list.map((x, n) => ({ id: x.id, sort: n + 1, section_id: x.section_id ?? null })));
+        }
+        await refresh(); itemsPane();
+      } catch (err) { toast(err.message, 4000); }
+    };
+  }
+
+  // ---------- mock test file reading ----------
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = "", q = false;
+    text = text.replace(/^﻿/, "");
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+      else cell += c;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((x) => x.trim()));
+  }
+  const nl2br = (t) => esc(t).replace(/\n/g, "<br>");
+  function mockFromCSV(text) {
+    const rows = parseCSV(text); if (rows.length < 2) throw new Error("The CSV file has no questions.");
+    const head = rows[0].map((h) => h.trim().toLowerCase());
+    const col = (names) => head.findIndex((h) => names.includes(h));
+    const C = { sec: col(["section"]), q: col(["question"]), a: col(["option a", "a"]), b: col(["option b", "b"]), c: col(["option c", "c"]), d: col(["option d", "d"]), ans: col(["answer", "correct"]), exp: col(["explanation", "solution"]), topic: col(["topic"]) };
+    ["q", "a", "b", "c", "d", "ans"].forEach((k) => { if (C[k] < 0) throw new Error("The CSV needs these columns: Section, Question, Option A, Option B, Option C, Option D, Answer, Explanation. Download the template to see the layout."); });
+    const secNames = [], qs = [];
+    rows.slice(1).forEach((r, n) => {
+      const name = (C.sec >= 0 ? r[C.sec] : "").trim() || "General";
+      if (!secNames.includes(name)) secNames.push(name);
+      const ans = String(r[C.ans] || "").trim().toUpperCase();
+      const a = "ABCD".indexOf(ans.charAt(0)) >= 0 ? "ABCD".indexOf(ans.charAt(0)) : Number(ans) - 1;
+      if (!(a >= 0 && a <= 3)) throw new Error(`Row ${n + 2}: the Answer must be A, B, C or D.`);
+      qs.push({ s: String.fromCharCode(65 + secNames.indexOf(name)), t: C.topic >= 0 ? (r[C.topic] || "").trim() : name, q: nl2br(r[C.q]), o: [r[C.a], r[C.b], r[C.c], r[C.d]].map((x) => nl2br(String(x || "").trim())), a, e: nl2br(C.exp >= 0 ? r[C.exp] || "" : ""), f: null, p: null });
+    });
+    if (secNames.length > 26) throw new Error("Too many different sections (26 at most).");
+    return { data: { sections: secNames.map((nm, i) => [String.fromCharCode(65 + i), nm]), qs } };
+  }
+  function mockFromHTML(text) {
+    const line = text.split("\n").find((l) => l.startsWith("const DATA = "));
+    if (!line) throw new Error("This test file is in an older format I can't read here. Use the Excel (CSV) template instead, or ask for it to be converted.");
+    const data = JSON.parse(line.slice("const DATA = ".length).replace(/;\s*$/, ""));
+    const ex = (text.match(/const EXAM = \{([\s\S]*?)\};/) || [])[1] || "";
+    const g = (k, num) => { const m = ex.match(new RegExp(k + ':\\s*' + (num ? '([\\d.]+)' : '"([^"]*)"'))); return m ? (num ? Number(m[1]) : m[1]) : undefined; };
+    return { data, exam: { title: g("title"), test: g("test"), minutes: g("minutes", 1), plus: g("plus", 1), minus: g("minus", 1) } };
+  }
+  function checkMock(m) {
+    const d = m.data;
+    if (!d || !Array.isArray(d.qs) || !d.qs.length) throw new Error("No questions found in this file.");
+    if (!Array.isArray(d.sections) || !d.sections.length) {
+      const codes = [...new Set(d.qs.map((q) => q.s || "A"))]; d.sections = codes.map((c) => [c, "Section " + c]); d.qs.forEach((q) => (q.s = q.s || "A"));
+    }
+    d.qs.forEach((q, i) => { if (!q.q || !Array.isArray(q.o) || q.o.length < 2 || typeof q.a !== "number") throw new Error(`Question ${i + 1} is incomplete.`); });
+    return m;
+  }
+  async function readMockFile(file) {
+    const text = await file.text();
+    const n = file.name.toLowerCase();
+    if (n.endsWith(".csv")) return checkMock(mockFromCSV(text));
+    if (n.endsWith(".json")) { const j = JSON.parse(text); return checkMock(j.qs ? { data: j } : { data: j.data, exam: j.exam }); }
+    if (n.endsWith(".html") || n.endsWith(".htm")) return checkMock(mockFromHTML(text));
+    throw new Error("Choose a .csv (from Excel), .html or .json file.");
+  }
+  function downloadText(name, text, type) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const CSV_TEMPLATE = "﻿Section,Question,Option A,Option B,Option C,Option D,Answer,Explanation,Topic\n" +
+    'Odisha GK,Which river is called the Sorrow of Odisha?,Brahmani,Mahanadi,Baitarani,Subarnarekha,B,"The Mahanadi caused frequent floods before the Hirakud Dam.",Rivers\n' +
+    "Reasoning,\"Find the next number: 2, 6, 12, 20, ?\",28,30,32,36,B,Differences are 4 6 8 so the next is 10.,Series\n";
+
+  // ---------- add / edit form ----------
+  async function itemForm(item) {
+    const isNew = !item;
+    item = item || { kind: "notes", exams: [], price: 0, published: false, allow_download: true, section_id: sections[0]?.id ?? null, description: "" };
+    const mock = !isNew && item.kind === "mock" ? await api.getMock(item.id).catch(() => null) : null;
+    const bundle = !isNew && item.kind === "bundle" ? await api.getBundle(item.id) : [];
+    let newFile = null, newMock = null;
+    pane().innerHTML = `<form class="panel" id="f" style="max-width:820px">
+      <h2>${isNew ? "Add new item" : "Edit item"}</h2>
+      <div class="field"><label for="i-title">Title</label><input id="i-title" required maxlength="160" value="${esc(item.title || "")}" placeholder="e.g. SSB Librarian 2026 – PYQs Booklet"></div>
+      <div class="row2">
+        <div class="field"><label for="i-kind">Type</label><select id="i-kind">${Object.entries(KINDS).map(([k, t]) => `<option value="${k}" ${k === item.kind ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label for="i-sec">Section on the home page</label><select id="i-sec"><option value="">No section</option>${sections.map((s) => `<option value="${s.id}" ${s.id === item.section_id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><span style="font-weight:600;font-size:14px">Exams</span><div class="exam-picks">${(site.exams || []).map((e) => `<label class="check"><input type="checkbox" name="exam" value="${esc(e)}" ${(item.exams || []).includes(e) ? "checked" : ""}>${esc(e)}</label>`).join("")}</div></div>
+      <div class="row2">
+        <div class="field"><label for="i-price">Price in ₹ (0 = free)</label><input id="i-price" type="number" min="0" step="1" inputmode="numeric" value="${Number(item.price) || 0}"></div>
+        <div class="field"><label for="i-mrp">Cut price in ₹ (optional, shown struck out)</label><input id="i-mrp" type="number" min="0" step="1" inputmode="numeric" value="${item.mrp || ""}"></div>
+        <div class="field"><label for="i-badge">Badge (optional)</label><input id="i-badge" maxlength="20" value="${esc(item.badge || "")}" placeholder="New, Bestseller…"></div>
+      </div>
+      <div class="field"><label for="i-desc">Description for students</label><textarea id="i-desc" maxlength="4000">${esc(item.description || "")}</textarea></div>
+
+      <div class="field kind-pdf"><span style="font-weight:600;font-size:14px">PDF file</span>
+        <div class="drop"><p class="muted small" style="margin:0 0 8px" id="pdf-now">${item.file_name ? "Current file: " + esc(item.file_name) : "No file yet"}</p>
+        <input id="i-file" type="file" accept="application/pdf,.pdf" aria-label="Choose PDF file"></div></div>
+      <div class="row2 kind-pdf">
+        <div class="field"><label for="i-pages">Number of pages (optional)</label><input id="i-pages" type="number" min="1" value="${item.pages || ""}"></div>
+        <div class="field" style="align-self:end"><label class="check"><input id="i-dl" type="checkbox" ${item.allow_download !== false ? "checked" : ""}>Students can download the PDF</label></div>
+      </div>
+
+      <div class="kind-mock">
+        <div class="field"><span style="font-weight:600;font-size:14px">Questions</span>
+          <div class="drop"><p class="muted small" style="margin:0 0 8px" id="mock-now">${mock ? `Current test: ${mock.data.qs.length} questions in ${mock.data.sections.length} sections` : "No questions yet"}</p>
+          <input id="i-mock" type="file" accept=".csv,.html,.htm,.json" aria-label="Choose questions file">
+          <p class="muted small" style="margin:8px 0 0">Make the questions in Excel and save as <b>CSV UTF-8</b>, or upload one of your existing GES mock test .html files. <button class="btn sm" type="button" id="tpl">Download Excel template</button></p></div></div>
+        <div class="row2">
+          <div class="field"><label for="m-test">Test name</label><input id="m-test" maxlength="80" value="${esc(mock?.exam?.test || "Mock Test - 1")}"></div>
+          <div class="field"><label for="m-min">Time (minutes)</label><input id="m-min" type="number" min="1" value="${mock?.exam?.minutes || 60}"></div>
+          <div class="field"><label for="m-plus">Marks for correct</label><input id="m-plus" type="number" step="0.01" min="0" value="${mock?.exam?.plus ?? 1}"></div>
+          <div class="field"><label for="m-minus">Minus for wrong (0 = none)</label><input id="m-minus" type="number" step="0.01" min="0" value="${mock?.exam?.minus ?? 0.25}"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="m-login">Test Login ID (students type this)</label><input id="m-login" maxlength="40" value="${esc(mock?.cbt_login || "GES2026")}"></div>
+          <div class="field"><label for="m-pw">Test Password (students type this)</label><input id="m-pw" maxlength="40" value="${esc(mock?.cbt_password || "ges2026")}"></div>
+        </div>
+        <p class="muted small">The Login ID and Password show on the test page only to students who have access. The password box on the test screen is empty, so students type it.</p>
+      </div>
+
+      <div class="field kind-link"><label for="i-url">Link address (https://…)</label><input id="i-url" type="url" value="${esc(item.external_url || "")}" placeholder="https://"></div>
+
+      <div class="field kind-bundle"><span style="font-weight:600;font-size:14px">This package unlocks</span>
+        <div class="panel" style="max-height:280px;overflow:auto;padding:10px">${items.filter((i) => i.kind !== "bundle" && i.id !== item.id).map((i) => `<label class="check" style="margin:6px 0"><input type="checkbox" name="inc" value="${esc(i.id)}" ${bundle.includes(i.id) ? "checked" : ""}>${esc(i.title)} <span class="muted small">&nbsp;${esc(rupee(i.price))}</span></label>`).join("") || '<p class="muted">Add some items first.</p>'}</div></div>
+
+      <div class="field"><label class="check"><input id="i-pub" type="checkbox" ${item.published ? "checked" : ""}>Show this to students now</label>
+        <label class="check"><input id="i-feat" type="checkbox" ${item.featured ? "checked" : ""}>Featured (keep near the top)</label></div>
+      <div id="fmsg"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit" id="save">Save</button><button class="btn" type="button" id="cancel">Cancel</button></div>
+    </form>`;
+    const f = $("#f");
+    const showKind = () => { const k = $("#i-kind").value; f.querySelectorAll(".kind-pdf").forEach((el) => el.classList.toggle("hide", !["notes", "pyq", "material"].includes(k))); f.querySelector(".kind-mock").classList.toggle("hide", k !== "mock"); f.querySelector(".kind-link").classList.toggle("hide", k !== "link"); f.querySelector(".kind-bundle").classList.toggle("hide", k !== "bundle"); };
+    showKind(); $("#i-kind").onchange = showKind;
+    $("#cancel").onclick = () => itemsPane();
+    $("#tpl").onclick = () => downloadText("GES-mock-test-template.csv", CSV_TEMPLATE, "text/csv;charset=utf-8");
+    $("#i-file").onchange = (e) => { newFile = e.target.files[0] || null; if (newFile) $("#pdf-now").textContent = "New file: " + newFile.name + " (" + Math.round(newFile.size / 1024) + " KB)"; };
+    $("#i-mock").onchange = async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        newMock = await readMockFile(file);
+        $("#mock-now").textContent = `Read ${newMock.data.qs.length} questions in ${newMock.data.sections.length} sections: ${newMock.data.sections.map((s) => s[1]).join(", ")}`;
+        const ex = newMock.exam || {};
+        if (ex.test) $("#m-test").value = ex.test; if (ex.minutes) $("#m-min").value = ex.minutes;
+        if (ex.plus != null) $("#m-plus").value = ex.plus; if (ex.minus != null) $("#m-minus").value = ex.minus;
+        if (!$("#i-title").value && ex.title) $("#i-title").value = ex.title + (ex.test ? " – " + ex.test : "");
+      } catch (err) { newMock = null; $("#mock-now").innerHTML = `<span style="color:var(--bad)">${esc(err.message)}</span>`; e.target.value = ""; }
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault(); const btn = $("#save"); btn.disabled = true; $("#fmsg").innerHTML = "";
+      try {
+        const kind = $("#i-kind").value;
+        const row = {
+          title: $("#i-title").value.trim(), kind, section_id: $("#i-sec").value ? Number($("#i-sec").value) : null,
+          exams: [...f.querySelectorAll('input[name="exam"]:checked')].map((x) => x.value),
+          price: Math.max(0, Math.round(Number($("#i-price").value) || 0)), mrp: $("#i-mrp").value ? Math.round(Number($("#i-mrp").value)) : null,
+          badge: $("#i-badge").value.trim() || null, description: $("#i-desc").value,
+          pages: $("#i-pages").value ? Number($("#i-pages").value) : null, allow_download: $("#i-dl").checked,
+          external_url: $("#i-url").value.trim() || null, published: $("#i-pub").checked, featured: $("#i-feat").checked
+        };
+        if (!row.title) throw new Error("Please add a title.");
+        if (kind === "link" && row.external_url && !/^https?:\/\//i.test(row.external_url)) throw new Error("The link must start with https://");
+        if (newFile) {
+          if (!/pdf$/i.test(newFile.type) && !/\.pdf$/i.test(newFile.name)) throw new Error("Only PDF files can be uploaded.");
+          if (newFile.size > 50 * 1024 * 1024) throw new Error("The PDF is larger than 50 MB. Please compress it first.");
+          btn.textContent = "Uploading PDF…";
+          const up = await api.uploadFile(newFile); row.file_path = up.path; row.file_name = up.name;
+        }
+        if (kind === "mock" && !newMock && !mock && row.published) throw new Error("Upload the questions file before showing this test to students.");
+        if (!isNew) row.id = item.id;
+        btn.textContent = "Saving…";
+        const saved = await api.saveItem(row);
+        if (kind === "mock" && (newMock || mock)) {
+          await api.saveMock(saved.id, {
+            data: newMock ? newMock.data : mock.data,
+            exam: { title: (newMock?.exam?.title) || mock?.exam?.title || row.title, test: $("#m-test").value.trim() || "Mock Test", minutes: Number($("#m-min").value) || 60, plus: Number($("#m-plus").value) || 1, minus: Number($("#m-minus").value) || 0 },
+            cbt_login: $("#m-login").value.trim() || "GES2026", cbt_password: $("#m-pw").value || "ges2026"
+          });
+        }
+        if (kind === "bundle") await api.setBundle(saved.id, [...f.querySelectorAll('input[name="inc"]:checked')].map((x) => x.value));
+        toast("Saved"); await refresh(); itemsPane();
+      } catch (err) { $("#fmsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; btn.disabled = false; btn.textContent = "Save"; }
+    };
+    $("#i-title").focus();
+  }
+
+  // ---------------- Sections ----------------
+  function sectionsPane() {
+    pane().innerHTML = `<section class="panel" style="max-width:720px"><h2 style="font-size:19px">Sections on the home page</h2>
+      <p class="muted small">Students see your items grouped under these headings, in this order.</p>
+      ${sections.map((s, k) => `<div class="adm-row"><input value="${esc(s.name)}" data-name="${s.id}" aria-label="Section name" style="flex:1 1 220px">
+        <button class="btn sm" data-up="${s.id}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn sm" data-down="${s.id}" ${k === sections.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+        <button class="btn sm" data-save="${s.id}">Rename</button><button class="btn sm danger" data-del="${s.id}">Delete</button></div>`).join("")}
+      <form id="ns" style="display:flex;gap:8px;margin-top:14px"><input id="ns-name" placeholder="New section, e.g. SSB Librarian" required aria-label="New section name"><button class="btn primary" type="submit">Add</button></form></section>`;
+    $("#ns").onsubmit = async (e) => { e.preventDefault(); try { await api.saveSection({ name: $("#ns-name").value.trim(), sort: sections.length + 1 }); await refresh(); sectionsPane(); } catch (err) { toast(err.message, 4000); } };
+    pane().onclick = async (e) => {
+      const b = e.target.closest("button[data-up],button[data-down],button[data-save],button[data-del]"); if (!b) return;
+      const id = Number(b.dataset.up || b.dataset.down || b.dataset.save || b.dataset.del); const s = sections.find((x) => x.id === id);
+      try {
+        if (b.dataset.save) await api.saveSection({ id, name: pane().querySelector(`[data-name="${id}"]`).value.trim(), sort: s.sort });
+        if (b.dataset.del) { if (!(await confirmBox("Delete this section?", `Items in "${s.name}" stay, but move to "No section".`, "Delete", true))) return; await api.deleteSection(id); }
+        if (b.dataset.up || b.dataset.down) {
+          const k = sections.indexOf(s), j = b.dataset.up ? k - 1 : k + 1; const list = sections.slice(); [list[k], list[j]] = [list[j], list[k]];
+          for (let n = 0; n < list.length; n++) await api.saveSection({ id: list[n].id, name: list[n].name, sort: n + 1 });
+        }
+        toast("Saved"); await refresh(); sectionsPane();
+      } catch (err) { toast(err.message, 4000); }
+    };
+  }
+
+  // ---------------- Updates ----------------
+  async function updatesPane() {
+    const list = await api.listUpdates(true);
+    pane().innerHTML = `<div style="margin-bottom:12px"><button class="btn primary" id="nu">Post a new update</button> <a class="btn" href="updates.html">See the updates page</a></div>
+      <section class="panel">${list.length ? list.map((u) => `<div class="adm-row"><div class="t">${esc(u.title)}<small>${esc(CATS[u.category] || "News")} · posted ${esc(fmtDate(u.post_date))}${u.last_date ? " · last date " + esc(fmtDate(u.last_date)) : ""}${u.pinned ? " · important" : ""}</small></div>
+        <span class="tag ${u.published ? "ok" : "bad"}">${u.published ? "Shown" : "Hidden"}</span>
+        <button class="btn sm" data-edit="${esc(u.id)}">Edit</button><button class="btn sm danger" data-del="${esc(u.id)}">Delete</button></div>`).join("") : '<p class="muted">No updates yet.</p>'}</section>`;
+    $("#nu").onclick = () => updateForm(null);
+    pane().onclick = async (e) => {
+      const b = e.target.closest("button[data-edit],button[data-del]"); if (!b) return;
+      const u = list.find((x) => x.id === (b.dataset.edit || b.dataset.del));
+      if (b.dataset.edit) return updateForm(u);
+      if (await confirmBox("Delete this update?", u.title, "Delete", true)) { try { await api.deleteUpdate(u.id); toast("Deleted"); updatesPane(); } catch (err) { toast(err.message, 4000); } }
+    };
+  }
+  function updateForm(u) {
+    const isNew = !u; u = u || { category: "upcoming", post_date: today(), published: true };
+    pane().innerHTML = `<form class="panel" id="uf" style="max-width:760px"><h2>${isNew ? "Post a new update" : "Edit update"}</h2>
+      <div class="row2"><div class="field"><label for="u-cat">Type of update</label><select id="u-cat">${Object.entries(CATS).map(([k, t]) => `<option value="${k}" ${k === u.category ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div class="field"><label for="u-date">Date posted</label><input id="u-date" type="date" value="${esc(u.post_date || today())}"></div>
+        <div class="field"><label for="u-last">Last date to apply (optional)</label><input id="u-last" type="date" value="${esc(u.last_date || "")}"></div></div>
+      <div class="field"><label for="u-title">Headline</label><input id="u-title" required maxlength="200" value="${esc(u.title || "")}" placeholder="e.g. OSSC CGL 2027 notification out: 450 posts"></div>
+      <div class="field"><label for="u-body">Details for students</label><textarea id="u-body" maxlength="6000" placeholder="Posts, eligibility, fee, exam date, how to apply…">${esc(u.body || "")}</textarea></div>
+      <div class="field"><label for="u-link">Official notice link (optional)</label><input id="u-link" type="url" value="${esc(u.link || "")}" placeholder="https://"></div>
+      <div class="field"><label class="check"><input id="u-pin" type="checkbox" ${u.pinned ? "checked" : ""}>Mark as important (stays on top)</label><label class="check"><input id="u-pub" type="checkbox" ${u.published !== false ? "checked" : ""}>Show to students</label></div>
+      <div id="umsg"></div><div style="display:flex;gap:8px"><button class="btn primary" type="submit">${isNew ? "Post update" : "Save"}</button><button class="btn" type="button" id="uc">Cancel</button></div></form>`;
+    $("#uc").onclick = updatesPane;
+    $("#uf").onsubmit = async (e) => {
+      e.preventDefault();
+      const link = $("#u-link").value.trim();
+      try {
+        if (link && !/^https?:\/\//i.test(link)) throw new Error("The link must start with https://");
+        await api.saveUpdate({ id: isNew ? undefined : u.id, category: $("#u-cat").value, title: $("#u-title").value.trim(), body: $("#u-body").value, link: link || null, post_date: $("#u-date").value || today(), last_date: $("#u-last").value || null, pinned: $("#u-pin").checked, published: $("#u-pub").checked });
+        toast("Saved"); updatesPane();
+      } catch (err) { $("#umsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
+    };
+  }
+
+  // ---------------- Students & payments ----------------
+  async function studentsPane() {
+    const [pays, studs] = await Promise.all([api.adminPurchases(), api.adminStudents()]);
+    const paid = pays.filter((p) => p.source === "razorpay");
+    const total = paid.reduce((a, p) => a + Number(p.amount || 0), 0);
+    pane().innerHTML = `<div class="row2" style="margin-bottom:14px">
+        <div class="panel"><div class="muted small">Students with an account</div><div class="price">${studs.length}</div></div>
+        <div class="panel"><div class="muted small">Online payments</div><div class="price">${paid.length}</div></div>
+        <div class="panel"><div class="muted small">Received online</div><div class="price">${rupee(total)}</div></div></div>
+      <section class="panel" style="margin-bottom:14px"><h2 style="font-size:19px">Give access by hand</h2>
+        <p class="muted small">For a student who paid you directly (UPI, cash) or as a gift. The student must create an account first.</p>
+        <form id="g" class="row2"><div class="field"><label for="g-e">Student's email</label><input id="g-e" type="email" required></div>
+          <div class="field"><label for="g-i">Item</label><select id="g-i">${items.filter((i) => Number(i.price) > 0).map((i) => `<option value="${esc(i.id)}">${esc(i.title)}</option>`).join("")}</select></div>
+          <div class="field"><label for="g-n">Note (optional)</label><input id="g-n" placeholder="Paid by UPI on 12 Dec"></div>
+          <div class="field" style="align-self:end"><button class="btn primary" type="submit">Give access</button></div></form></section>
+      <section class="panel"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><h2 style="font-size:19px;margin:0;flex:1">Who has access</h2>
+        <input id="pf" type="search" placeholder="Search name, phone, email, payment ID" aria-label="Search payments" style="max-width:320px"><button class="btn sm" id="csv">Download list (CSV)</button></div>
+        <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Student</th><th>Item</th><th>Paid</th><th>Payment ID</th><th></th></tr></thead><tbody id="pt">
+        ${pays.map((p) => `<tr data-text="${esc([p.name, p.phone, p.email, p.title, p.payment_id].join(" ").toLowerCase())}"><td>${esc(fmtDate(String(p.created_at).slice(0, 10)))}</td><td>${esc(p.name || "")}<br><span class="muted small">${esc(p.phone || "")} · ${esc(p.email || "")}</span></td><td>${esc(p.title || "")}</td><td>${p.source === "manual" ? "By hand" + (p.note ? "<br><span class='muted small'>" + esc(p.note) + "</span>" : "") : esc(rupee(p.amount))}</td><td>${esc(p.payment_id || "")}</td><td><button class="btn sm danger" data-rev="${esc(p.id)}">Remove</button></td></tr>`).join("") || '<tr><td colspan="6" class="muted">No purchases yet.</td></tr>'}</tbody></table></div></section>`;
+    $("#g").onsubmit = async (e) => { e.preventDefault(); try { await api.grant($("#g-e").value, $("#g-i").value, $("#g-n").value.trim() || null); toast("Access given"); studentsPane(); } catch (err) { toast(err.message, 5000); } };
+    $("#pf").oninput = (e) => { const w = e.target.value.toLowerCase(); pane().querySelectorAll("#pt tr[data-text]").forEach((r) => (r.style.display = r.dataset.text.includes(w) ? "" : "none")); };
+    $("#csv").onclick = () => {
+      const q = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      downloadText("GES-students-payments.csv", "﻿" + ["Date,Name,Phone,Email,Item,Amount,Source,Payment ID,Note"].concat(pays.map((p) => [String(p.created_at).slice(0, 10), p.name, p.phone, p.email, p.title, p.amount, p.source, p.payment_id, p.note].map(q).join(","))).join("\n"), "text/csv;charset=utf-8");
+    };
+    pane().querySelector("tbody").onclick = async (e) => {
+      const b = e.target.closest("[data-rev]"); if (!b) return;
+      if (!(await confirmBox("Remove this access?", "The student will no longer be able to open this item. No money is refunded by this.", "Remove", true))) return;
+      try { await api.revoke(isNaN(Number(b.dataset.rev)) ? b.dataset.rev : Number(b.dataset.rev)); toast("Removed"); studentsPane(); } catch (err) { toast(err.message, 4000); }
+    };
+  }
+
+  // ---------------- Settings ----------------
+  function settingsPane() {
+    const s = site;
+    pane().innerHTML = `<form class="panel" id="sf" style="max-width:760px"><h2 style="font-size:19px">Site settings</h2>
+      <div class="field"><label for="s-ht">Home page headline</label><input id="s-ht" maxlength="120" value="${esc(s.hero_title)}"></div>
+      <div class="field"><label for="s-hx">Line under the headline</label><textarea id="s-hx" maxlength="400" style="min-height:70px">${esc(s.hero_text)}</textarea></div>
+      <div class="field"><label for="s-an">Announcement strip at the top (leave empty to hide)</label><input id="s-an" maxlength="200" value="${esc(s.announcement || "")}"></div>
+      <div class="row2"><div class="field"><label for="s-ph">Phone</label><input id="s-ph" value="${esc(s.phone)}"></div>
+        <div class="field"><label for="s-wa">WhatsApp number with 91</label><input id="s-wa" value="${esc(s.whatsapp)}"></div></div>
+      <div class="row2"><div class="field"><label for="s-yt">YouTube link</label><input id="s-yt" type="url" value="${esc(s.youtube || "")}"></div>
+        <div class="field"><label for="s-tg">Telegram link</label><input id="s-tg" type="url" value="${esc(s.telegram || "")}"></div></div>
+      <div class="field"><label for="s-ex">Exams (separate with commas)</label><input id="s-ex" value="${esc((s.exams || []).join(", "))}"></div>
+      <div class="field"><label class="check"><input id="s-fl" type="checkbox" ${s.free_needs_login ? "checked" : ""}>Ask students to log in for free items too (helps you collect student contacts)</label></div>
+      <button class="btn primary" type="submit">Save settings</button>
+      ${GES.LIVE ? "" : ' <button class="btn danger" type="button" id="reset">Reset preview data</button>'}</form>`;
+    $("#sf").onsubmit = async (e) => {
+      e.preventDefault();
+      const ns = Object.assign({}, site, { hero_title: $("#s-ht").value.trim(), hero_text: $("#s-hx").value.trim(), announcement: $("#s-an").value.trim(), phone: $("#s-ph").value.trim(), whatsapp: $("#s-wa").value.replace(/\D/g, ""), youtube: $("#s-yt").value.trim(), telegram: $("#s-tg").value.trim(), exams: $("#s-ex").value.split(",").map((x) => x.trim()).filter(Boolean), free_needs_login: $("#s-fl").checked });
+      try { await api.saveSettings(ns); site = ns; toast("Settings saved"); } catch (err) { toast(err.message, 4000); }
+    };
+    const r = $("#reset"); if (r) r.onclick = async () => { if (await confirmBox("Reset the preview?", "This puts the sample data back and logs you out of the preview.", "Reset", true)) { await api.resetPreview(); location.href = "index.html"; } };
+  }
+
+  async function render() {
+    shell('<p class="muted">Loading…</p>');
+    try {
+      if (tab === "items") itemsPane();
+      else if (tab === "sections") sectionsPane();
+      else if (tab === "updates") await updatesPane();
+      else if (tab === "students") await studentsPane();
+      else settingsPane();
+    } catch (e) { pane().innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+  }
+
+  (async () => {
+    const r = await GES.layout("admin"); site = r.site;
+    if (!r.me) { main.innerHTML = '<div class="empty"><h2>Admin login</h2><p>Log in with your admin account.</p><button class="btn primary" id="al">Log in</button></div>'; $("#al").onclick = () => GES.goLogin("admin.html"); return; }
+    if (!r.me.isAdmin) { main.innerHTML = '<div class="empty"><h2>This page is only for the site admin</h2><p><a href="index.html">Go to the home page</a></p></div>'; return; }
+    if (!TABS.some(([k]) => k === tab)) tab = "items";
+    try { await refresh(); } catch (e) { main.innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; return; }
+    render();
+  })();
+}

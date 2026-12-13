@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Study material · Gyana Education Service</title>
+<meta name="claude:search" content="Detail page for one study item: PDF notes, PYQ booklet, mock test or package. Shows price, description and exams, with a Buy button, or View and Download buttons and the mock test login once unlocked.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D2B5E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/ges.css">
+</head>
+<body>
+<div id="site-head"></div>
+<main class="wrap page" id="main"><p class="muted">Loading…</p></main>
+<footer id="site-foot"></footer>
+<script src="config.js"></script>
+<script src="assets/ges.js"></script>
+<script>
+{
+  const { api, esc, KINDS, priceHTML, rupee, dialog, toast } = GES;
+  const main = document.getElementById("main");
+  let me, site, item, access;
+
+  async function openFile(download) {
+    try {
+      await GES.openPdf(item, download);
+    } catch (e) { toast(e.message, 4000); }
+  }
+
+  async function draw() {
+    const has = me && me.isAdmin || Number(item.price) <= 0 || access.has(item.id);
+    const needLogin = !me && (Number(item.price) > 0 || site.free_needs_login);
+    const canUse = has && !(needLogin && Number(item.price) <= 0);
+    let actions = "", extra = "";
+    if (canUse) {
+      if (item.kind === "mock") {
+        const m = await api.getMock(item.id).catch(() => null);
+        actions = m ? '<div class="creds">Use these on the test login screen:<br>Login ID: <b>' + esc(m.cbt_login) + '</b><br>Password: <b>' + esc(m.cbt_password) + '</b></div><a class="btn primary" href="mock.html#' + esc(item.id) + '">Start the test</a>'
+                    : '<div class="msg info">The questions for this test are not uploaded yet. Please check back soon.</div>';
+      } else if (item.kind === "link") {
+        actions = item.external_url ? '<a class="btn primary" href="' + esc(item.external_url) + '" rel="noopener">Open link</a>' : "";
+      } else if (item.kind === "bundle") {
+        actions = '<div class="msg ok">This package is unlocked. Open each item below.</div>';
+      } else if (item.file_path) {
+        actions = '<button class="btn primary" id="view">Open PDF</button>' + (item.allow_download ? ' <button class="btn" id="dl">Download PDF</button>' : "");
+      } else actions = '<div class="msg info">The file for this item is not uploaded yet.</div>';
+    } else if (needLogin && Number(item.price) <= 0) {
+      actions = '<p>This is free. Please log in or create a free account to open it.</p><button class="btn primary" id="login">Log in to open</button>';
+    } else {
+      actions = '<button class="btn primary" id="buy">Buy now for ' + esc(rupee(item.price)) + '</button><p class="muted small" style="margin:8px 0 0">Pay by UPI, card or net banking. It unlocks in My Library right after payment.</p>';
+    }
+    if (item.kind === "bundle") {
+      const ids = await api.getBundle(item.id); const all = await api.listItems(false);
+      const inc = all.filter((i) => ids.includes(i.id));
+      extra = '<h2 style="margin-top:28px">This package includes</h2>' + (inc.length ? '<div class="grid">' + inc.map((i) => GES.card(i, has ? new Set(inc.map((x) => x.id)) : access)).join("") + "</div>" : '<p class="muted">Items will be added soon.</p>');
+    }
+    document.title = item.title + " · Gyana Education Service";
+    main.innerHTML = '<p class="small"><a href="index.html#library">← Back to the library</a></p><div class="item-head"><div>' +
+      '<div class="tags"><span class="tag">' + esc(KINDS[item.kind] || item.kind) + "</span>" + (item.badge ? '<span class="tag gold">' + esc(item.badge) + "</span>" : "") + (item.exams || []).map((e) => '<span class="tag">' + esc(e) + "</span>").join("") + "</div>" +
+      "<h1>" + esc(item.title) + "</h1>" + (item.pages ? '<p class="muted">' + Number(item.pages) + " pages</p>" : "") +
+      '<div class="desc">' + esc(item.description) + "</div></div>" +
+      '<aside class="panel"><div style="margin-bottom:10px">' + (has && Number(item.price) > 0 ? '<span class="price free">Unlocked</span>' : priceHTML(item)) + "</div>" + actions +
+      '<p class="muted small" style="margin-top:14px">Paid but not unlocked? <a href="https://wa.me/' + esc(site.whatsapp) + '">WhatsApp ' + esc(site.phone) + "</a> with your payment ID.</p></aside></div>" + extra;
+    const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
+    on("view", () => openFile(false)); on("dl", () => openFile(true)); on("login", () => GES.goLogin());
+    on("buy", async (e) => {
+      if (!me) return GES.goLogin();
+      const b = e.currentTarget; b.disabled = true;
+      try {
+        const r = await api.buy(item);
+        if (r === "login") return GES.goLogin();
+        if (r === "ok") { toast("Payment successful. It's unlocked."); access = await api.myAccess(); await draw(); }
+        if (r === "pending") await dialog({ title: "Payment received", html: "<p>Your payment went through. Access usually appears within a minute. Open My Library and refresh. If it still isn't there, WhatsApp us with your payment ID.</p>" });
+      } catch (err) { await dialog({ title: "Payment did not go through", html: "<p>" + esc(err.message) + "</p>" }); }
+      finally { if (document.body.contains(b)) b.disabled = false; }
+    });
+  }
+  (async () => {
+    ({ me, site } = await GES.layout("library"));
+    const id = GES.itemHash();
+    try {
+      item = id ? await api.getItem(id) : null;
+      if (!item) { main.innerHTML = '<div class="empty">This item was not found. <a href="index.html#library">Go to the library</a>.</div>'; return; }
+      access = await api.myAccess(); await draw();
+    } catch (e) { main.innerHTML = '<div class="msg bad">' + esc(e.message) + "</div>"; }
+  })();
+  addEventListener("hashchange", () => location.reload());
+}
+</script>
+</body>
+</html>
