@@ -253,7 +253,7 @@
   let sbClient = null;
   async function sb() {
     if (sbClient) return sbClient;
-    await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js");
+    await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js");
     sbClient = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
     return sbClient;
   }
