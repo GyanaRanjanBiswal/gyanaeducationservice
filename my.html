@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>My Library · Gyana Education Service</title>
+<meta name="claude:search" content="A student's own library page listing the notes, PYQs and mock tests they have unlocked, their payment history and account details.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D2B5E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/ges.css">
+</head>
+<body>
+<div id="site-head"></div>
+<main class="wrap page" id="main"><p class="muted">Loading…</p></main>
+<footer id="site-foot"></footer>
+<script src="config.js"></script>
+<script src="assets/ges.js"></script>
+<script>
+{
+  const { api, esc, card, rupee, fmtDate, toast } = GES;
+  const main = document.getElementById("main");
+  (async () => {
+    const { me, site } = await GES.layout("my");
+    if (!me) { main.innerHTML = '<div class="empty"><h2>Log in to see your library</h2><p>Everything you buy appears here.</p><a class="btn primary" href="login.html">Log in or create account</a></div>'; return; }
+    try {
+      const [items, access, pays] = await Promise.all([api.listItems(false), api.myAccess(), api.myPurchases()]);
+      const mine = items.filter((i) => access.has(i.id));
+      const title = {}; items.forEach((i) => (title[i.id] = i.title));
+      main.innerHTML = '<h1>My Library</h1><p class="muted">Hi ' + esc(me.name || me.email) + ". Everything you have unlocked is here.</p>" +
+        (mine.length ? '<div class="grid">' + mine.map((i) => card(i, access)).join("") + "</div>" : '<div class="empty">Nothing unlocked yet. <a href="index.html#library">Browse the library</a>. Free items open straight from their page.</div>') +
+        '<div class="layout" style="margin-top:30px"><section class="panel"><h2 style="font-size:20px">Payments</h2>' +
+        (pays.length ? '<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Item</th><th>Amount</th><th>Payment ID</th></tr></thead><tbody>' +
+          pays.map((p) => "<tr><td>" + esc(fmtDate(String(p.created_at).slice(0, 10))) + "</td><td>" + esc(title[p.item_id] || "Item") + "</td><td>" + (p.source === "manual" ? "Added by GES" : esc(rupee(p.amount))) + "</td><td>" + esc(p.payment_id || "") + "</td></tr>").join("") + "</tbody></table></div>"
+          : '<p class="muted">No payments yet.</p>') +
+        '<p class="muted small">Problem with a payment? <a href="https://wa.me/' + esc(site.whatsapp) + '">WhatsApp ' + esc(site.phone) + "</a> with the payment ID.</p></section>" +
+        '<aside class="panel"><h2 style="font-size:20px">Account</h2><p>' + esc(me.name) + "<br>" + esc(me.email) + "<br>" + esc(me.phone) + "</p>" +
+        '<form id="pw"><label for="np">New password</label><div style="display:flex;gap:8px"><input id="np" type="password" minlength="6" autocomplete="new-password" required><button class="btn" type="submit">Change</button></div></form></aside></div>';
+      document.getElementById("pw").onsubmit = async (e) => { e.preventDefault(); try { await api.updatePassword(document.getElementById("np").value); toast("Password changed."); e.target.reset(); } catch (err) { toast(err.message, 4000); } };
+    } catch (e) { main.innerHTML = '<div class="msg bad">' + esc(e.message) + "</div>"; }
+  })();
+}
+</script>
+</body>
+</html>

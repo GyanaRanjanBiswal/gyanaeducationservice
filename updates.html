@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Recruitment updates · Gyana Education Service</title>
+<meta name="claude:search" content="News page listing upcoming and ongoing Odisha government recruitments, admit cards and results, each with posting date, last date and a link to the official notice. Filter buttons by category.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D2B5E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/ges.css">
+</head>
+<body>
+<div id="site-head"></div>
+<main class="wrap page">
+  <h1>Recruitment updates</h1>
+  <p class="muted">Upcoming and ongoing recruitments, admit cards and results for Odisha exams. Always confirm dates on the official notice.</p>
+  <div class="tabs" id="cats"></div>
+  <div id="list"><p class="muted">Loading…</p></div>
+</main>
+<footer id="site-foot"></footer>
+<script src="config.js"></script>
+<script src="assets/ges.js"></script>
+<script>
+{
+  const { api, esc, updateHTML, CATS } = GES;
+  let all = [], cat = (location.hash || "").slice(1);
+  function draw() {
+    const list = all.filter((u) => !cat || u.category === cat);
+    document.getElementById("list").innerHTML = list.length ? list.map((u) => updateHTML(u, true)).join("") : '<div class="empty">No updates in this group yet.</div>';
+    document.getElementById("cats").innerHTML = [["", "All"]].concat(Object.entries(CATS)).map(([v, t]) => '<button class="chip" data-v="' + v + '" aria-pressed="' + (v === cat) + '">' + esc(t) + "</button>").join("");
+  }
+  document.getElementById("cats").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { cat = b.dataset.v; draw(); } };
+  (async () => {
+    await GES.layout("updates");
+    try { all = await api.listUpdates(false); draw(); }
+    catch (e) { document.getElementById("list").innerHTML = '<div class="msg bad">' + esc(e.message) + "</div>"; }
+  })();
+}
+</script>
+</body>
+</html>
