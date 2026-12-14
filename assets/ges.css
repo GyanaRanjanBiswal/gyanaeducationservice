@@ -70,7 +70,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;vertical-align:-4px;mar
 .tabs .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
 
 /* layout */
-.page{padding:28px 0 48px}
+.page{padding-block:28px 48px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
