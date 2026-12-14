@@ -113,6 +113,11 @@
     if (n.endsWith(".csv")) return checkMock(mockFromCSV(text));
     if (n.endsWith(".json")) { const j = JSON.parse(text); return checkMock(j.qs ? { data: j } : { data: j.data, exam: j.exam }); }
     if (n.endsWith(".html") || n.endsWith(".htm")) return checkMock(mockFromHTML(text));
+    // Tablets and phones may save a downloaded file as .txt or with no extension, so look at what is inside.
+    const t = text.replace(/^\uFEFF/, "").trim();
+    if (/<html|<script|const\s+DATA\s*=/i.test(t)) return checkMock(mockFromHTML(text));
+    if (t.startsWith("{") || t.startsWith("[")) { const j = JSON.parse(t); return checkMock(j.qs ? { data: j } : { data: j.data, exam: j.exam }); }
+    if (t.includes(",")) return checkMock(mockFromCSV(text));
     throw new Error("Choose a .csv (from Excel), .html or .json file.");
   }
   function downloadText(name, text, type) {
@@ -156,7 +161,7 @@
       <div class="kind-mock">
         <div class="field"><span style="font-weight:600;font-size:14px">Questions</span>
           <div class="drop"><p class="muted small" style="margin:0 0 8px" id="mock-now">${mock ? `Current test: ${mock.data.qs.length} questions in ${mock.data.sections.length} sections` : "No questions yet"}</p>
-          <input id="i-mock" type="file" accept=".csv,.html,.htm,.json" aria-label="Choose questions file">
+          <input id="i-mock" type="file" aria-label="Choose questions file">
           <p class="muted small" style="margin:8px 0 0">Make the questions in Excel and save as <b>CSV UTF-8</b>, or upload one of your existing GES mock test .html files. <button class="btn sm" type="button" id="tpl">Download Excel template</button></p></div></div>
         <div class="row2">
           <div class="field"><label for="m-test">Test name</label><input id="m-test" maxlength="80" value="${esc(mock?.exam?.test || "Mock Test - 1")}"></div>
