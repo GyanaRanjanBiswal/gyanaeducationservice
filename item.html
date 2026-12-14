@@ -48,7 +48,11 @@
     } else if (needLogin && Number(item.price) <= 0) {
       actions = '<p>This is free. Please log in or create a free account to open it.</p><button class="btn primary" id="login">Log in to open</button>';
     } else {
-      actions = '<button class="btn primary" id="buy">Buy now for ' + esc(rupee(item.price)) + '</button><p class="muted small" style="margin:8px 0 0">Pay by UPI, card or net banking. It unlocks in My Library right after payment.</p>';
+      const waMsg = "Hi, before I pay, I want to check the eligibility and exam details for: " + item.title;
+      actions = '<div class="msg info" style="margin:0 0 12px;line-height:1.45"><strong>Before you pay,</strong> please check your eligibility and the exam details. If you\'re unsure, WhatsApp or call us on ' + esc(site.phone) + ' first.' +
+        '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px"><a class="btn sm" href="https://wa.me/' + esc(site.whatsapp) + '?text=' + encodeURIComponent(waMsg) + '" target="_blank" rel="noopener">Ask on WhatsApp</a>' +
+        '<a class="btn sm" href="tel:+' + esc(site.whatsapp) + '">Call ' + esc(site.phone) + '</a></div></div>' +
+        '<button class="btn primary" id="buy">Buy now for ' + esc(rupee(item.price)) + '</button><p class="muted small" style="margin:8px 0 0">Pay by UPI, card or net banking. It unlocks in My Library right after payment.</p>';
     }
     if (item.kind === "bundle") {
       const ids = await api.getBundle(item.id); const all = await api.listItems(false);
