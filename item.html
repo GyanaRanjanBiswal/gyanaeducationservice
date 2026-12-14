@@ -61,7 +61,7 @@
       "<h1>" + esc(item.title) + "</h1>" + (item.pages ? '<p class="muted">' + Number(item.pages) + " pages</p>" : "") +
       '<div class="desc">' + esc(item.description) + "</div></div>" +
       '<aside class="panel"><div style="margin-bottom:10px">' + (has && Number(item.price) > 0 ? '<span class="price free">Unlocked</span>' : priceHTML(item)) + "</div>" + actions +
-      '<p class="muted small" style="margin-top:14px">Paid but not unlocked? <a href="https://wa.me/' + esc(site.whatsapp) + '">WhatsApp ' + esc(site.phone) + "</a> with your payment ID.</p></aside></div>" + extra;
+      (Number(item.price) > 0 ? '<p class="muted small" style="margin-top:14px">Paid but not unlocked? <a href="https://wa.me/' + esc(site.whatsapp) + '">WhatsApp ' + esc(site.phone) + "</a> with your payment ID.</p>" : "") + "</aside></div>" + extra;
     const on = (id, f) => { const el = document.getElementById(id); if (el) el.onclick = f; };
     on("view", () => openFile(false)); on("dl", () => openFile(true)); on("login", () => GES.goLogin());
     on("buy", async (e) => {
