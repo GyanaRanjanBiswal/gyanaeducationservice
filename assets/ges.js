@@ -450,7 +450,8 @@
       foot.className = "site-foot";
       foot.innerHTML = `<div class="wrap"><span>© ${new Date().getFullYear()} <b>${BRAND}</b></span>
         <span>Help: <a href="https://wa.me/${esc(site.whatsapp)}">WhatsApp ${esc(site.phone)}</a> · Call ${esc(site.phone)}</span>
-        <span>${site.youtube ? `<a href="${esc(site.youtube)}">YouTube</a>` : ""} ${site.telegram ? ` · <a href="${esc(site.telegram)}">Telegram</a>` : ""}</span></div>`;
+        <span>${site.youtube ? `<a href="${esc(site.youtube)}">YouTube</a>` : ""} ${site.telegram ? ` · <a href="${esc(site.telegram)}">Telegram</a>` : ""}</span>
+        <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refund and cancellation</a></span></div>`;
     }
     return { me, site };
   }
