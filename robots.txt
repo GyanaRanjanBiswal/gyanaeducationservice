@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /my.html
+Allow: /
+
+Sitemap: https://gyanaeducationservice.co.in/sitemap.xml
