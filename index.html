@@ -187,7 +187,7 @@
 <script>
 {
   const { api, esc, card, updateHTML, KINDS } = GES;
-  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "";
+  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "", kindVals = [];
   const lib = document.getElementById("lib");
   function drawRec() {
     const box = document.getElementById("rec-box");
@@ -265,7 +265,8 @@
     try {
       [items, sections, access, recs] = await Promise.all([api.listItems(false), api.listSections(), api.myAccess(), (api.listRecruitments ? api.listRecruitments(false) : Promise.resolve([])).catch(() => [])]);
       const kinds = [...new Set(items.map((i) => i.kind))];
-      chips(document.getElementById("kind-tabs"), [["", "Everything"]].concat(kinds.map((k) => [k, KINDS[k] || k])), "", (v) => (kind = v));
+      kindVals = [["", "Everything"]].concat(kinds.map((k) => [k, KINDS[k] || k]));
+      chips(document.getElementById("kind-tabs"), kindVals, "", (v) => (kind = v));
       draw();
     } catch (e) { lib.innerHTML = '<div class="msg bad">Could not load the library: ' + esc(e.message) + "</div>"; }
     let allUps = [];
@@ -276,7 +277,11 @@
     try { ticker(site, items, allUps); } catch (e) { document.getElementById("ticker").hidden = true; }
     document.getElementById("search").onsubmit = (e) => { e.preventDefault(); q = document.getElementById("q").value; draw(); document.getElementById("library").scrollIntoView(); };
     document.getElementById("q").oninput = (e) => { q = e.target.value; draw(); };
-    const jump = () => { const id = (location.hash || "").slice(1); if (id === "library" || id === "contact") document.getElementById(id).scrollIntoView(); };
+    const jump = () => {
+      const id = (location.hash || "").slice(1);
+      if (id === "packages" && kindVals.some(([v]) => v === "bundle")) { kind = "bundle"; chips(document.getElementById("kind-tabs"), kindVals, "bundle", (v) => (kind = v)); draw(); }
+      if (id === "library" || id === "contact" || id === "packages") document.getElementById(id === "packages" ? "library" : id).scrollIntoView();
+    };
     jump(); window.addEventListener("hashchange", jump);
   })();
 }
