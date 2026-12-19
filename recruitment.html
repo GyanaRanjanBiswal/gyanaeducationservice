@@ -44,7 +44,7 @@
       const [items, ups, access, recs] = await Promise.all([
         api.listItems(false), api.listUpdates(false).catch(() => []), api.myAccess().catch(() => new Set()), api.listRecruitments(false).catch(() => [])
       ]);
-      const mine = items.filter((i) => i.recruitment_id === r.id);
+      const mine = items.filter((i) => i.recruitment_id === r.id || (i.recruitment_ids || []).includes(r.id));
       const news = ups.filter((u) => u.recruitment_id === r.id);
       const info = (window.GES_EXAMS || {})[r.exam] || {};
       const link = r.official_link || info.site || "";
