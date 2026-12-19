@@ -233,6 +233,16 @@
       demoSave(db);
     },
     async deleteUpdate(id) { demoAdmin(); const db = demoDB(); db.updates = db.updates.filter((u) => u.id !== id); demoSave(db); },
+    async logVisit(v) { const db = demoDB(); db.visits = (db.visits || []).concat([Object.assign({ visited_at: new Date().toISOString() }, v)]).slice(-2000); demoSave(db); },
+    async visitStats(days) {
+      demoAdmin(); const since = Date.now() - days * 864e5; const list = (demoDB().visits || []).filter((v) => new Date(v.visited_at).getTime() >= since);
+      const dayOf = (v) => new Date(new Date(v.visited_at).getTime() + 5.5 * 36e5).toISOString().slice(0, 10);
+      const group = (key) => { const m = new Map(); list.forEach((v) => { const k = key(v); if (k == null) return; const g = m.get(k) || { visits: 0, who: new Set() }; g.visits++; g.who.add(v.visitor); m.set(k, g); }); return m; };
+      const daily = [...group(dayOf)].map(([day, g]) => ({ day, visits: g.visits, visitors: g.who.size })).sort((a, b) => a.day.localeCompare(b.day));
+      const pages = [...group((v) => v.path)].map(([path, g]) => ({ path, visits: g.visits })).sort((a, b) => b.visits - a.visits).slice(0, 10);
+      const refs = [...group((v) => (v.ref ? v.path + "\u0000" + v.ref : null))].map(([k, g]) => ({ path: k.split("\u0000")[0], ref: k.split("\u0000")[1], visits: g.visits, visitors: g.who.size })).sort((a, b) => b.visits - a.visits).slice(0, 15);
+      return { total: { visits: list.length, visitors: new Set(list.map((v) => v.visitor)).size }, daily, pages, refs };
+    },
     async listRecruitments(all) { const me = demoMe(); return sortRecs((demoDB().recruitments || []).filter((r) => r.published !== false || (all && me && me.admin))); },
     async getRecruitment(id) { const me = demoMe(); const r = (demoDB().recruitments || []).find((x) => x.id === id); return r && (r.published !== false || (me && me.admin)) ? r : null; },
     async saveRecruitment(r) {
@@ -402,6 +412,8 @@
     },
     async saveUpdate(u) { const c = await sb(); const row = Object.assign({}, u); delete row.created_at; if (row.id) must(await c.from("updates").update(row).eq("id", row.id)); else { delete row.id; must(await c.from("updates").insert(row)); } },
     async deleteUpdate(id) { const c = await sb(); must(await c.from("updates").delete().eq("id", id)); },
+    async logVisit(v) { const c = await sb(); const { error } = await c.from("visits").insert(v); if (error) throw new Error(error.message); },
+    async visitStats(days) { const c = await sb(); return must(await c.rpc("ges_visit_stats", { n_days: days })); },
     async listRecruitments(all) {
       const c = await sb(); let q = c.from("recruitments").select("*");
       if (!all) q = q.eq("published", true);
@@ -456,7 +468,7 @@
   async function layout(active) {
     const [me, site] = await Promise.all([api.getUser().catch(() => null), api.getSettings().catch(() => DEFAULT_SITE)]);
     const head = document.getElementById("site-head");
-    const links = [["index.html", "Home", "home"], ["index.html#library", "Library", "library"], ["updates.html", "Recruitment updates", "updates"], ["my.html", "My Library", "my"]];
+    const links = [["index.html", "Home", "home"], ["index.html#library", "Library", "library"], ["updates.html", "Recruitment updates", "updates"], ["my.html", "My Library", "my"], ["index.html#contact", "Contact", "contact"]];
     if (me && me.isAdmin) links.push(["admin.html", "Admin", "admin"]);
     if (head) {
       head.innerHTML =
@@ -476,7 +488,22 @@
         <span>${site.youtube ? `<a href="${esc(site.youtube)}">YouTube</a>` : ""} ${site.telegram ? ` · <a href="${esc(site.telegram)}">Telegram</a>` : ""}</span>
         <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refund and cancellation</a></span></div>`;
     }
+    countVisit(me);
     return { me, site };
+  }
+  // Anonymous visit count for the admin page: page name, item or recruitment opened, time, and a random code kept in this browser.
+  function countVisit(me) {
+    try {
+      if (me && me.isAdmin) return;                               // your own visits are not counted
+      let vid = localStorage.getItem("ges-vid");
+      if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : uid() + uid()).slice(0, 36); localStorage.setItem("ges-vid", vid); }
+      const page = (location.pathname.split("/").pop() || "index.html").slice(0, 60);
+      const ref = /^(item|recruitment)\.html$/.test(page) ? (itemHash() || "").slice(0, 64) || null : null;
+      const key = "ges-seen:" + page + ":" + (ref || "");
+      if (sessionStorage.getItem(key)) return;                     // one count per page per browser session
+      sessionStorage.setItem(key, "1");
+      setTimeout(() => api.logVisit({ path: page, ref, visitor: vid }).catch(() => sessionStorage.removeItem(key)), 1200);
+    } catch (e) { /* counting must never break the page */ }
   }
 
   function priceHTML(item) {
