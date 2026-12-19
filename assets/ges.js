@@ -45,6 +45,9 @@
     const so = {}; (sections || []).forEach((s) => (so[s.id] = s.sort));
     return items.slice().sort((a, b) => (so[a.section_id] ?? 999) - (so[b.section_id] ?? 999) || (a.sort ?? 0) - (b.sort ?? 0) || String(b.created_at).localeCompare(String(a.created_at)));
   }
+  function sortRecs(list) {
+    return list.slice().sort((a, b) => String(a.exam).localeCompare(String(b.exam)) || (a.sort ?? 0) - (b.sort ?? 0) || String(a.name).localeCompare(String(b.name)));
+  }
   function sortUpdates(list) {
     return list.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || String(b.post_date).localeCompare(String(a.post_date)) || String(b.created_at).localeCompare(String(a.created_at)));
   }
@@ -230,6 +233,18 @@
       demoSave(db);
     },
     async deleteUpdate(id) { demoAdmin(); const db = demoDB(); db.updates = db.updates.filter((u) => u.id !== id); demoSave(db); },
+    async listRecruitments(all) { const me = demoMe(); return sortRecs((demoDB().recruitments || []).filter((r) => r.published !== false || (all && me && me.admin))); },
+    async getRecruitment(id) { const me = demoMe(); const r = (demoDB().recruitments || []).find((x) => x.id === id); return r && (r.published !== false || (me && me.admin)) ? r : null; },
+    async saveRecruitment(r) {
+      demoAdmin(); const db = demoDB(); db.recruitments = db.recruitments || [];
+      if (r.id && db.recruitments.some((x) => x.id === r.id)) Object.assign(db.recruitments.find((x) => x.id === r.id), r);
+      else db.recruitments.push(Object.assign({ id: uid(), created_at: new Date().toISOString(), published: true, sort: 99 }, r));
+      demoSave(db);
+    },
+    async deleteRecruitment(id) {
+      demoAdmin(); const db = demoDB(); db.recruitments = (db.recruitments || []).filter((r) => r.id !== id);
+      db.items.forEach((i) => { if (i.recruitment_id === id) i.recruitment_id = null; }); db.updates.forEach((u) => { if (u.recruitment_id === id) u.recruitment_id = null; }); demoSave(db);
+    },
     async adminPurchases() {
       demoAdmin(); const db = demoDB();
       return db.purchases.map((p) => { const u = db.users.find((x) => x.id === p.user_id) || {}; const i = db.items.find((x) => x.id === p.item_id) || {}; return Object.assign({}, p, { email: u.email, name: u.name, phone: u.phone, title: i.title }); })
@@ -387,6 +402,14 @@
     },
     async saveUpdate(u) { const c = await sb(); const row = Object.assign({}, u); delete row.created_at; if (row.id) must(await c.from("updates").update(row).eq("id", row.id)); else { delete row.id; must(await c.from("updates").insert(row)); } },
     async deleteUpdate(id) { const c = await sb(); must(await c.from("updates").delete().eq("id", id)); },
+    async listRecruitments(all) {
+      const c = await sb(); let q = c.from("recruitments").select("*");
+      if (!all) q = q.eq("published", true);
+      return sortRecs(must(await q));
+    },
+    async getRecruitment(id) { const c = await sb(); return must(await c.from("recruitments").select("*").eq("id", id).maybeSingle()); },
+    async saveRecruitment(r) { const c = await sb(); const row = Object.assign({}, r); delete row.created_at; if (row.id) must(await c.from("recruitments").update(row).eq("id", row.id)); else { delete row.id; must(await c.from("recruitments").insert(row)); } },
+    async deleteRecruitment(id) { const c = await sb(); must(await c.from("recruitments").delete().eq("id", id)); },
     async adminPurchases() {
       const c = await sb();
       const rows = must(await c.from("purchases").select("*").order("created_at", { ascending: false }).limit(2000));
