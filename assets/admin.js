@@ -3,7 +3,7 @@
   const { api, esc, KINDS, CATS, rupee, fmtDate, today, dialog, confirmBox, toast } = GES;
   const $ = (s, el = document) => el.querySelector(s);
   const main = $("#main");
-  let site, sections = [], items = [], recs = [], recsOK = false, tab = (location.hash || "#items").slice(1);
+  let site, sections = [], items = [], recs = [], recsOK = false, multiOK = false, tab = (location.hash || "#items").slice(1);
 
   const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["visitors", "Visitors"], ["settings", "Site settings"]];
   function shell(inner) {
@@ -15,6 +15,12 @@
     let r;
     [sections, items, r] = await Promise.all([api.listSections(), api.listItems(true), api.listRecruitments(true).catch(() => null)]);
     recsOK = Array.isArray(r); recs = r || [];
+    multiOK = recsOK && (api.multiRecOK ? await api.multiRecOK().catch(() => false) : false);
+  }
+  const recIds = (i) => [...new Set([].concat(i.recruitment_ids || [], i.recruitment_id ? [i.recruitment_id] : []))];
+  function recChecks(current) {
+    const cur = new Set(current || []);
+    return `<input id="rec-q" type="search" placeholder="Type to find a recruitment" style="margin-bottom:6px"><div class="panel" id="rec-box" style="max-height:220px;overflow:auto;padding:8px 10px">${examOrder().map((e) => { const list = recs.filter((r) => r.exam === e); return list.length ? `<div class="rec-grp"><div class="muted small" style="font-weight:700;margin:6px 0 2px">${esc(e)}</div>${list.map((r) => `<label class="check" style="margin:4px 0"><input type="checkbox" name="rec" value="${esc(r.id)}" ${cur.has(r.id) ? "checked" : ""}>${esc(e + " · " + r.name)}</label>`).join("")}</div>` : ""; }).join("") || '<p class="muted">Add recruitments in the Recruitments tab first.</p>'}</div>`;
   }
   // exams in the order set in Site settings, then any others used by recruitments
   const examOrder = () => [...new Set((site.exams || []).concat(recs.map((r) => r.exam)))];
@@ -34,7 +40,7 @@
         <span class="muted small">${items.length} items · use ↑ ↓ to change the order students see</span></div>
       ${groups.map((g) => `<section class="panel" style="margin-bottom:14px"><h2 style="font-size:19px">${esc(g.s.name)}</h2>
         ${g.list.length ? g.list.map((i, k) => `<div class="adm-row" data-row="${esc(i.id)}" data-text="${esc((i.title + " " + (i.exams || []).join(" ")).toLowerCase())}">
-          <div class="t">${esc(i.title)}<small>${esc(KINDS[i.kind] || i.kind)} · ${esc(rupee(i.price))}${(i.exams || []).length ? " · " + esc(i.exams.join(", ")) : ""}${i.recruitment_id && recName(i.recruitment_id) ? " · " + esc(recName(i.recruitment_id)) : ""}${i.kind !== "mock" && i.kind !== "bundle" && i.kind !== "link" && !i.file_path ? " · no PDF yet" : ""}</small></div>
+          <div class="t">${esc(i.title)}<small>${esc(KINDS[i.kind] || i.kind)} · ${esc(rupee(i.price))}${(i.exams || []).length ? " · " + esc(i.exams.join(", ")) : ""}${recIds(i).map(recName).filter(Boolean).length ? " · " + esc(recIds(i).map(recName).filter(Boolean).join(", ")) : ""}${i.kind !== "mock" && i.kind !== "bundle" && i.kind !== "link" && !i.file_path ? " · no PDF yet" : ""}</small></div>
           <span class="tag ${i.published ? "ok" : "bad"}">${i.published ? "Shown" : "Hidden"}</span>
           <button class="btn sm" data-up="${esc(i.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
           <button class="btn sm" data-down="${esc(i.id)}" ${k === g.list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
@@ -153,7 +159,8 @@
         <div class="field"><label for="i-sec">Section on the home page</label><select id="i-sec"><option value="">No section</option>${sections.map((s) => `<option value="${s.id}" ${s.id === item.section_id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
       </div>
       <div class="field"><span style="font-weight:600;font-size:14px">Exams</span><div class="exam-picks">${(site.exams || []).map((e) => `<label class="check"><input type="checkbox" name="exam" value="${esc(e)}" ${(item.exams || []).includes(e) ? "checked" : ""}>${esc(e)}</label>`).join("")}</div></div>
-      ${recsOK ? `<div class="field"><label for="i-rec">Recruitment (optional)</label>${recSelect("i-rec", item.recruitment_id)}<small class="muted">Shows this item on that recruitment's page, e.g. OAVS · PGT. Add recruitments in the Recruitments tab.</small></div>` : ""}
+      ${recsOK && multiOK ? `<div class="field"><span style="font-weight:600;font-size:14px">Show on these recruitment pages (tick one or more, optional)</span>${recChecks(recIds(item))}<small class="muted">For a common paper like GK or General English, tick every recruitment it suits. You upload it once.</small></div>`
+        : recsOK ? `<div class="field"><label for="i-rec">Recruitment (optional)</label>${recSelect("i-rec", item.recruitment_id)}<small class="muted">Shows this item on that recruitment's page, e.g. OAVS · PGT. Add recruitments in the Recruitments tab.</small></div>` : ""}
       <div class="row2">
         <div class="field"><label for="i-price">Price in ₹ (0 = free)</label><input id="i-price" type="number" min="0" step="1" inputmode="numeric" value="${Number(item.price) || 0}"></div>
         <div class="field"><label for="i-mrp">Cut price in ₹ (optional, shown struck out)</label><input id="i-mrp" type="number" min="0" step="1" inputmode="numeric" value="${item.mrp || ""}"></div>
@@ -189,8 +196,9 @@
 
       <div class="field kind-link"><label for="i-url">Link address (https://…)</label><input id="i-url" type="url" value="${esc(item.external_url || "")}" placeholder="https://"></div>
 
-      <div class="field kind-bundle"><span style="font-weight:600;font-size:14px">This package unlocks</span>
-        <div class="panel" style="max-height:280px;overflow:auto;padding:10px">${items.filter((i) => i.kind !== "bundle" && i.id !== item.id).map((i) => `<label class="check" style="margin:6px 0"><input type="checkbox" name="inc" value="${esc(i.id)}" ${bundle.includes(i.id) ? "checked" : ""}>${esc(i.title)} <span class="muted small">&nbsp;${esc(rupee(i.price))}</span></label>`).join("") || '<p class="muted">Add some items first.</p>'}</div></div>
+      <div class="field kind-bundle"><span style="font-weight:600;font-size:14px">This package unlocks <span class="muted small" id="inc-n"></span></span>
+        <input id="inc-q" type="search" placeholder="Type to find items, e.g. Compulsory, PGT, Pedagogy" style="margin:6px 0">
+        <div class="panel" id="inc-box" style="max-height:280px;overflow:auto;padding:10px">${items.filter((i) => i.kind !== "bundle" && i.id !== item.id).map((i) => `<label class="check" style="margin:6px 0"><input type="checkbox" name="inc" value="${esc(i.id)}" ${bundle.includes(i.id) ? "checked" : ""}>${esc(i.title)} <span class="muted small">&nbsp;${esc(rupee(i.price))}</span></label>`).join("") || '<p class="muted">Add some items first.</p>'}</div></div>
 
       <div class="field"><label class="check"><input id="i-pub" type="checkbox" ${item.published ? "checked" : ""}>Show this to students now</label>
         <label class="check"><input id="i-feat" type="checkbox" ${item.featured ? "checked" : ""}>Featured (keep near the top)</label></div>
@@ -198,6 +206,10 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="submit" id="save">Save</button><button class="btn" type="button" id="cancel">Cancel</button></div>
     </form>`;
     const f = $("#f");
+    const filt = (q, box, sel) => { const w = q.toLowerCase().split(/\s+/).filter(Boolean); box.querySelectorAll(sel).forEach((l) => { l.style.display = w.every((x) => l.textContent.toLowerCase().includes(x)) ? "" : "none"; }); };
+    const incN = () => { const n = f.querySelectorAll('input[name="inc"]:checked').length; const el = $("#inc-n"); if (el) el.textContent = n ? "(" + n + " ticked)" : ""; };
+    if ($("#inc-q")) { $("#inc-q").oninput = (e) => filt(e.target.value, $("#inc-box"), "label"); $("#inc-box").onchange = incN; incN(); }
+    if ($("#rec-q")) $("#rec-q").oninput = (e) => { filt(e.target.value, $("#rec-box"), "label"); $("#rec-box").querySelectorAll(".rec-grp").forEach((g) => { g.style.display = [...g.querySelectorAll("label")].some((l) => l.style.display !== "none") ? "" : "none"; }); };
     const showKind = () => { const k = $("#i-kind").value; f.querySelectorAll(".kind-pdf").forEach((el) => el.classList.toggle("hide", !["notes", "pyq", "material"].includes(k))); f.querySelector(".kind-mock").classList.toggle("hide", k !== "mock"); f.querySelector(".kind-link").classList.toggle("hide", k !== "link"); f.querySelector(".kind-bundle").classList.toggle("hide", k !== "bundle"); };
     showKind(); $("#i-kind").onchange = showKind;
     $("#cancel").onclick = () => itemsPane();
@@ -226,7 +238,11 @@
           pages: $("#i-pages").value ? Number($("#i-pages").value) : null, allow_download: $("#i-dl").checked,
           external_url: $("#i-url").value.trim() || null, published: $("#i-pub").checked, featured: $("#i-feat").checked
         };
-        if (recsOK) {
+        if (recsOK && multiOK) {
+          const ids = [...f.querySelectorAll('input[name="rec"]:checked')].map((x) => x.value);
+          row.recruitment_ids = ids; row.recruitment_id = ids[0] || null;
+          ids.forEach((id) => { const rec = recs.find((r) => r.id === id); if (rec && !row.exams.includes(rec.exam)) row.exams.push(rec.exam); });
+        } else if (recsOK) {
           row.recruitment_id = $("#i-rec").value || null;
           const rec = recs.find((r) => r.id === row.recruitment_id);
           if (rec && !row.exams.includes(rec.exam)) row.exams.push(rec.exam);
@@ -250,6 +266,7 @@
             cbt_login: $("#m-login").value.trim() || "GES2026", cbt_password: $("#m-pw").value || "ges2026"
           });
         }
+        try { sessionStorage.removeItem("ges-haspk"); } catch (e) {}
         if (kind === "bundle") await api.setBundle(saved.id, [...f.querySelectorAll('input[name="inc"]:checked')].map((x) => x.value));
         toast("Saved"); await refresh(); itemsPane();
       } catch (err) { $("#fmsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; btn.disabled = false; btn.textContent = "Save"; }
@@ -288,7 +305,7 @@
     pane().innerHTML = `<div style="margin-bottom:12px"><button class="btn primary" id="nr">Add a recruitment</button></div>
       <p class="muted small">Students tap an exam on the home page, then a recruitment, and see its updates, mock tests, PYQs and notes. Use ↑ ↓ to set the order, for example UGC NET Paper 1 first, then subjects.</p>
       ${ex.map((e) => { const list = recs.filter((r) => r.exam === e); return `<section class="panel" style="margin-bottom:14px"><h2 style="font-size:19px">${esc(e)}</h2>
-        ${list.length ? list.map((r, k) => `<div class="adm-row"><div class="t">${esc(r.name)}<small>${((n) => n + (n === 1 ? " item" : " items"))(items.filter((i) => i.recruitment_id === r.id).length)}</small></div>
+        ${list.length ? list.map((r, k) => `<div class="adm-row"><div class="t">${esc(r.name)}<small>${((n) => n + (n === 1 ? " item" : " items"))(items.filter((i) => recIds(i).includes(r.id)).length)}</small></div>
           <span class="tag ${r.published !== false ? "ok" : "bad"}">${r.published !== false ? "Shown" : "Hidden"}</span>
           <button class="btn sm" data-up="${esc(r.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
           <button class="btn sm" data-down="${esc(r.id)}" ${k === list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
