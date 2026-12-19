@@ -19,6 +19,7 @@
 .offer{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .offer li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;line-height:1.5}
 .about .contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#contact,#library{scroll-margin-top:84px}
 .rec-box{border-left:4px solid var(--gold);margin:18px 0 4px}
 .rec-box h2{font-size:21px;margin:0 0 2px}
 .rec-box .full{color:var(--muted);font-weight:600;margin:0 0 8px}
@@ -28,18 +29,105 @@
 .rec-list a:hover,.rec-list a:focus-visible{border-color:var(--navy-2);background:var(--info-bg)}
 .rec-list a span{color:var(--gold)}
 .rec-links{display:flex;flex-wrap:wrap;gap:8px}
+.hero{background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px) 0 0/22px 22px,linear-gradient(135deg,#0D2B5E 0%,#12366f 55%,#081c40 100%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
+.hero-main{min-width:0}
+.hero .hero-motto{display:inline-block;margin:0 0 12px;padding:5px 14px;border:1px solid var(--gold-2);border-radius:999px;color:var(--gold-2);font-size:15px;font-weight:700;letter-spacing:.2px;background:rgba(201,148,26,.12)}
+.hero-pic{min-width:0;display:flex;justify-content:center}
+.hero-art{width:100%;max-width:460px;height:auto;display:block}
+@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:18px}.hero-art{max-width:380px}}
+@media (max-width:520px){.hero .hero-motto{font-size:13px}.hero-art{max-width:300px}}
+.ticker{display:flex;align-items:stretch;background:var(--navy-deep);color:#fff;border-bottom:3px solid var(--gold);font-size:15px;min-height:44px}
+.ticker .tk-label{flex:none;display:flex;align-items:center;gap:6px;background:var(--gold);color:#1b1300;font-weight:700;padding:0 14px;letter-spacing:.2px}
+.ticker .tk-view{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.ticker .tk-track{display:flex;width:max-content;will-change:transform;animation:tk-move var(--tk-dur,40s) linear infinite}
+.ticker .tk-set{display:flex;flex:none}
+.ticker a{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;white-space:nowrap;padding:10px 22px 10px 0;min-height:44px;box-sizing:border-box}
+.ticker a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-2);flex:none}
+.ticker a:hover b,.ticker a:focus-visible b{text-decoration:underline}
+.ticker a b{font-weight:600}
+.ticker .tk-type{color:var(--gold-2);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.4px}
+.ticker .tk-new{background:#d62828;color:#fff;font-weight:800;font-size:11px;padding:2px 7px;border-radius:4px;letter-spacing:.5px;animation:tk-blink 1.2s ease-in-out infinite}
+.ticker .tk-btn{flex:none;appearance:none;border:0;border-left:1px solid rgba(255,255,255,.15);background:transparent;color:#fff;font:600 13px var(--body);padding:0 14px;min-width:48px;cursor:pointer}
+.ticker .tk-btn:hover{background:rgba(255,255,255,.08)}
+.ticker:hover .tk-track,.ticker:focus-within .tk-track,.ticker.paused .tk-track,.ticker .tk-view:active .tk-track{animation-play-state:paused}
+@keyframes tk-move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes tk-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@media (max-width:600px){.ticker{font-size:14px}.ticker .tk-label{padding:0 10px}.ticker .tk-label .tk-word{display:none}}
+@media (prefers-reduced-motion:reduce){.ticker .tk-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.ticker .tk-track{animation:none;padding-left:14px}.ticker .tk-set[aria-hidden]{display:none}.ticker .tk-new{animation:none}.ticker .tk-btn{display:none}}
 </style>
 </head>
 <body>
 <div id="site-head"></div>
 <main>
-  <section class="hero"><div class="wrap">
+  <div class="ticker" id="ticker" role="region" aria-label="Latest news and new uploads" hidden></div>
+  <section class="hero"><div class="wrap hero-grid">
+    <div class="hero-main">
+    <p class="hero-motto">Practise like the real exam. Succeed in the real one.</p>
     <h1 id="h-title">Prepare for Odisha government exams</h1>
     <p id="h-text">Notes, PYQs and online CBT mock tests.</p>
     <form class="search" id="search" role="search">
       <input id="q" type="search" aria-label="Search" placeholder="Search notes, PYQs or mock tests" autocomplete="off">
       <button class="btn gold" type="submit">Search</button></form>
     <div class="chips" id="exam-chips" aria-label="Filter by exam"></div>
+    </div>
+    <div class="hero-pic">
+<svg class="hero-art" viewBox="0 0 460 330" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs><radialGradient id="hg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e0ad3a" stop-opacity=".30"/><stop offset="1" stop-color="#e0ad3a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="235" cy="160" r="170" fill="url(#hg)"/>
+  <g transform="translate(414 52)" fill="none" stroke="#e0ad3a" stroke-linecap="round" opacity=".9">
+    <circle r="38" stroke-width="5"/><circle r="30" stroke-width="2" stroke-dasharray="2.5 5"/><circle r="9" stroke-width="4"/><circle r="3.5" fill="#e0ad3a" stroke="none"/>
+    <g stroke-width="4"><path d="M0-11V-35M0 11V35M-11 0H-35M11 0H35M8-8L25-25M-8 8L-25 25M-8-8L-25-25M8 8L25 25"/></g>
+  </g>
+  <g fill="#fff" opacity=".85"><path d="M40 60l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M444 150l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+  <!-- laptop -->
+  <rect x="80" y="34" width="292" height="190" rx="12" fill="#081c40" stroke="#c9d5ee" stroke-width="2"/>
+  <rect x="91" y="45" width="270" height="168" rx="4" fill="#ffffff"/>
+  <path d="M48 226H404L386 246H66Z" fill="#c9d5ee"/><path d="M196 226h60l-4 6h-52z" fill="#9fb0d0"/>
+  <!-- screen: header -->
+  <rect x="91" y="45" width="270" height="22" rx="4" fill="#0D2B5E"/><rect x="91" y="59" width="270" height="8" fill="#0D2B5E"/>
+  <text x="100" y="60" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="10.5" fill="#fff">GES · Online Mock Test (CBT)</text>
+  <rect x="300" y="49" width="56" height="14" rx="3" fill="#C9941A"/>
+  <circle cx="309" cy="56" r="4" fill="none" stroke="#1b1300" stroke-width="1.4"/><path d="M309 53.5V56h2" stroke="#1b1300" stroke-width="1.2" fill="none"/>
+  <text x="333" y="60" text-anchor="middle" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="9.5" fill="#1b1300">59:42</text>
+  <!-- question -->
+  <text x="100" y="84" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="10" fill="#0D2B5E">Question 12</text>
+  <rect x="100" y="90" width="160" height="5" rx="2.5" fill="#c9d5ee"/><rect x="100" y="99" width="118" height="5" rx="2.5" fill="#c9d5ee"/>
+  <g font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="8.5" fill="#0D2B5E">
+    <circle cx="106" cy="118" r="5" fill="none" stroke="#5a6680" stroke-width="1.3"/><text x="115" y="121">A</text><rect x="125" y="116" width="96" height="5" rx="2.5" fill="#dfe6f3"/>
+    <circle cx="106" cy="134" r="5" fill="none" stroke="#5a6680" stroke-width="1.3"/><text x="115" y="137">B</text><rect x="125" y="132" width="80" height="5" rx="2.5" fill="#dfe6f3"/>
+    <rect x="98" y="142" width="166" height="16" rx="4" fill="#e6f5ec"/>
+    <circle cx="106" cy="150" r="5" fill="#1f8a4c"/><path d="M103.5 150.2l1.8 1.8 3.3-3.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="115" y="153" fill="#1f8a4c">C</text><rect x="125" y="148" width="104" height="5" rx="2.5" fill="#9fd6b4"/>
+    <circle cx="106" cy="166" r="5" fill="none" stroke="#5a6680" stroke-width="1.3"/><text x="115" y="169">D</text><rect x="125" y="164" width="72" height="5" rx="2.5" fill="#dfe6f3"/>
+  </g>
+  <rect x="100" y="186" width="66" height="16" rx="3" fill="#1f8a4c"/><text x="133" y="197" text-anchor="middle" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="8" fill="#fff">Save &amp; Next</text>
+  <rect x="172" y="186" width="80" height="16" rx="3" fill="#6f42c1"/><text x="212" y="197" text-anchor="middle" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="8" fill="#fff">Mark for Review</text>
+  <!-- palette -->
+  <rect x="276" y="73" width="80" height="134" rx="4" fill="#eef4ff"/>
+  <text x="316" y="86" text-anchor="middle" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="8" fill="#0D2B5E">Questions</text>
+  <g>
+    <rect x="283" y="92" width="13" height="13" rx="2" fill="#1f8a4c"/><rect x="300" y="92" width="13" height="13" rx="2" fill="#1f8a4c"/><rect x="317" y="92" width="13" height="13" rx="2" fill="#c0392b"/><rect x="334" y="92" width="13" height="13" rx="2" fill="#1f8a4c"/>
+    <rect x="283" y="109" width="13" height="13" rx="2" fill="#6f42c1"/><rect x="300" y="109" width="13" height="13" rx="2" fill="#1f8a4c"/><rect x="317" y="109" width="13" height="13" rx="2" fill="#1f8a4c"/><rect x="334" y="109" width="13" height="13" rx="2" fill="#c0392b"/>
+    <rect x="283" y="126" width="13" height="13" rx="2" fill="#1f8a4c"/><rect x="300" y="126" width="13" height="13" rx="2" fill="#6f42c1"/><rect x="317" y="126" width="13" height="13" rx="2" fill="#1f8a4c"/><rect x="334" y="126" width="13" height="13" rx="2" fill="#fff" stroke="#C9941A" stroke-width="2"/>
+    <rect x="283" y="143" width="13" height="13" rx="2" fill="#c9d5ee"/><rect x="300" y="143" width="13" height="13" rx="2" fill="#c9d5ee"/><rect x="317" y="143" width="13" height="13" rx="2" fill="#c9d5ee"/><rect x="334" y="143" width="13" height="13" rx="2" fill="#c9d5ee"/>
+    <rect x="283" y="160" width="13" height="13" rx="2" fill="#c9d5ee"/><rect x="300" y="160" width="13" height="13" rx="2" fill="#c9d5ee"/><rect x="317" y="160" width="13" height="13" rx="2" fill="#c9d5ee"/><rect x="334" y="160" width="13" height="13" rx="2" fill="#c9d5ee"/>
+  </g>
+  <rect x="283" y="184" width="64" height="16" rx="3" fill="#0D2B5E"/><text x="315" y="195" text-anchor="middle" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="8" fill="#fff">Submit</text>
+  <!-- books -->
+  <rect x="10" y="296" width="150" height="24" rx="4" fill="#2e6bd6"/><rect x="10" y="296" width="11" height="24" rx="3" fill="#1d4fa8"/><rect x="30" y="305" width="60" height="6" rx="3" fill="#cfe0ff"/>
+  <rect x="20" y="272" width="136" height="24" rx="4" fill="#ffffff"/><rect x="20" y="272" width="11" height="24" rx="3" fill="#dfe6f3"/><text x="40" y="289" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#0D2B5E">PYQs</text>
+  <rect x="14" y="248" width="142" height="24" rx="4" fill="#C9941A"/><rect x="14" y="248" width="11" height="24" rx="3" fill="#a87a12"/><text x="34" y="265" font-family="Mukta, Arial, sans-serif" font-weight="700" font-size="12.5" fill="#1b1300">NOTES</text>
+  <!-- student -->
+  <g transform="translate(400 250)">
+    <path d="M-30 80V44c0-18 13-28 30-28s30 10 30 28v36z" fill="#2e6bd6"/>
+    <path d="M-9 18l9 12 9-12" fill="#ffffff"/>
+    <circle cx="0" cy="0" r="17" fill="#e8b48a"/>
+    <path d="M-17-1c0-13 8-19 17-19s17 6 17 19c-4-6-10-9-17-9s-13 3-17 9z" fill="#13203a"/>
+    <circle cx="-6" cy="2" r="1.8" fill="#13203a"/><circle cx="6" cy="2" r="1.8" fill="#13203a"/><path d="M-5 9q5 4 10 0" stroke="#13203a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <rect x="-22" y="40" width="44" height="30" rx="3" fill="#C9941A" transform="rotate(-8)"/><path d="M-2 41v29" stroke="#a87a12" stroke-width="2" transform="rotate(-8)"/>
+  </g>
+</svg>
+    </div>
   </div></section>
 
   <div class="wrap page"><div class="layout">
@@ -66,6 +154,8 @@
       <p>We started GES with a simple aim: to give every aspirant honest, affordable and exam-focused help, wherever they live. Good preparation should not depend on expensive coaching or a big city. We keep our material accurate, close to the real exam pattern and up to date, and we share recruitment news so that you don't miss an important date.</p>
       <h3>Before you buy</h3>
       <p>Please check the eligibility and the exam details for your post before you pay for any material. If you are not sure whether something suits your exam, WhatsApp or call us on 9776188019 first. We are happy to guide you to the right material, or tell you honestly if you don't need it.</p>
+      <h3 id="contact">Contact us</h3>
+      <p style="margin-bottom:0">WhatsApp or call us for any question about notes, mock tests, packages or payment.</p>
       <div class="contact">
         <a class="btn primary" href="https://wa.me/919776188019" target="_blank" rel="noopener">WhatsApp 9776188019</a>
         <a class="btn" href="tel:+919776188019">Call 9776188019</a>
@@ -129,6 +219,42 @@
     el.innerHTML = values.map(([v, t]) => '<button class="chip" type="button" data-v="' + esc(v) + '" aria-pressed="' + (v === current) + '">' + esc(t) + "</button>").join("");
     el.onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; set(b.dataset.v); chips(el, values, b.dataset.v, set); draw(); };
   }
+  function ticker(site, items, ups) {
+    const el = document.getElementById("ticker");
+    if (site.ticker_off) { el.hidden = true; return; }
+    const day = 864e5, now = Date.now(), t = GES.today();
+    const fresh = (d, n) => d && now - new Date(d).getTime() < n * day;
+    const entries = [];
+    String(site.ticker_promos || "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8).forEach((line) => {
+      const i = line.lastIndexOf("|"); let text = line, href = "";
+      if (i > 0 && /^https?:\/\//i.test(line.slice(i + 1).trim())) { text = line.slice(0, i).trim(); href = line.slice(i + 1).trim(); }
+      entries.push({ type: "GES", text, href: href || "#library", isNew: false });
+    });
+    ups.filter((u) => !(u.last_date && u.last_date < t)).slice(0, 10).forEach((u) => entries.push({
+      type: GES.CATS[u.category] || "News", text: u.title,
+      href: u.recruitment_id ? "recruitment.html#" + u.recruitment_id : "updates.html",
+      isNew: fresh(u.post_date || u.created_at, 7) }));
+    items.filter((i) => fresh(i.created_at, 14)).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 6).forEach((i) => entries.push({
+      type: "New " + (KINDS[i.kind] || "upload"), text: i.title, href: "item.html#" + i.id, isNew: true }));
+    if (!entries.length) { el.hidden = true; return; }
+    const one = (e, hide) => '<a href="' + esc(e.href) + '"' + (hide ? ' tabindex="-1"' : "") + (/^https?:/i.test(e.href) ? ' target="_blank" rel="noopener"' : "") + '>' +
+      (e.isNew ? '<span class="tk-new">NEW</span>' : "") + '<span class="tk-type">' + esc(e.type) + "</span><b>" + esc(e.text) + "</b></a>";
+    const set = (hide) => '<div class="tk-set"' + (hide ? ' aria-hidden="true"' : "") + ">" + entries.map((e) => one(e, hide)).join("") + "</div>";
+    el.innerHTML = '<span class="tk-label"><span aria-hidden="true">📢</span><span class="tk-word">Latest</span></span><div class="tk-view"><div class="tk-track">' + set(false) + set(true) + '</div></div><button class="tk-btn" type="button" aria-pressed="false">Pause</button>';
+    el.hidden = false;
+    const track = el.querySelector(".tk-track"), btn = el.querySelector(".tk-btn"), view = el.querySelector(".tk-view");
+    const speed = () => {
+      const w = track.firstChild.getBoundingClientRect().width || 600;
+      const pace = window.innerWidth < 600 ? 55 : 70;            // pixels per second
+      track.style.setProperty("--tk-dur", Math.max(14, Math.round(w / pace)) + "s");
+      const many = w > view.clientWidth;                          // short news: no need to copy
+      track.lastChild.style.display = many ? "" : "none";
+      track.style.animationName = many ? "" : "none";
+    };
+    speed(); let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(speed, 200); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(speed);
+    btn.onclick = () => { const p = el.classList.toggle("paused"); btn.textContent = p ? "Play" : "Pause"; btn.setAttribute("aria-pressed", String(p)); };
+  }
   (async () => {
     const { site } = await GES.layout("home");
     document.getElementById("h-title").textContent = site.hero_title;
@@ -142,13 +268,16 @@
       chips(document.getElementById("kind-tabs"), [["", "Everything"]].concat(kinds.map((k) => [k, KINDS[k] || k])), "", (v) => (kind = v));
       draw();
     } catch (e) { lib.innerHTML = '<div class="msg bad">Could not load the library: ' + esc(e.message) + "</div>"; }
+    let allUps = [];
     try {
-      const ups = (await api.listUpdates(false)).slice(0, 6);
+      allUps = await api.listUpdates(false); const ups = allUps.slice(0, 6);
       document.getElementById("upd").innerHTML = ups.length ? ups.map((u) => updateHTML(u, false)).join("") : '<p class="muted">No updates yet.</p>';
     } catch (e) { document.getElementById("upd").innerHTML = '<p class="muted">Updates could not load.</p>'; }
+    try { ticker(site, items, allUps); } catch (e) { document.getElementById("ticker").hidden = true; }
     document.getElementById("search").onsubmit = (e) => { e.preventDefault(); q = document.getElementById("q").value; draw(); document.getElementById("library").scrollIntoView(); };
     document.getElementById("q").oninput = (e) => { q = e.target.value; draw(); };
-    if (location.hash === "#library") document.getElementById("library").scrollIntoView();
+    const jump = () => { const id = (location.hash || "").slice(1); if (id === "library" || id === "contact") document.getElementById(id).scrollIntoView(); };
+    jump(); window.addEventListener("hashchange", jump);
   })();
 }
 </script>
