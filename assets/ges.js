@@ -233,6 +233,9 @@
       demoSave(db);
     },
     async deleteUpdate(id) { demoAdmin(); const db = demoDB(); db.updates = db.updates.filter((u) => u.id !== id); demoSave(db); },
+    async multiRecOK() { return true; },
+    async hasPackages() { return demoDB().items.some((i) => i.kind === "bundle" && i.published); },
+    async packagesFor(id) { const db = demoDB(); const ids = db.bundle_items.filter((b) => b.item_id === id).map((b) => b.bundle_id); return db.items.filter((i) => ids.includes(i.id) && i.published); },
     async logVisit(v) { const db = demoDB(); db.visits = (db.visits || []).concat([Object.assign({ visited_at: new Date().toISOString() }, v)]).slice(-2000); demoSave(db); },
     async visitStats(days) {
       demoAdmin(); const since = Date.now() - days * 864e5; const list = (demoDB().visits || []).filter((v) => new Date(v.visited_at).getTime() >= since);
@@ -253,7 +256,7 @@
     },
     async deleteRecruitment(id) {
       demoAdmin(); const db = demoDB(); db.recruitments = (db.recruitments || []).filter((r) => r.id !== id);
-      db.items.forEach((i) => { if (i.recruitment_id === id) i.recruitment_id = null; }); db.updates.forEach((u) => { if (u.recruitment_id === id) u.recruitment_id = null; }); demoSave(db);
+      db.items.forEach((i) => { if (i.recruitment_id === id) i.recruitment_id = null; if (i.recruitment_ids) i.recruitment_ids = i.recruitment_ids.filter((x) => x !== id); }); db.updates.forEach((u) => { if (u.recruitment_id === id) u.recruitment_id = null; }); demoSave(db);
     },
     async adminPurchases() {
       demoAdmin(); const db = demoDB();
@@ -412,6 +415,12 @@
     },
     async saveUpdate(u) { const c = await sb(); const row = Object.assign({}, u); delete row.created_at; if (row.id) must(await c.from("updates").update(row).eq("id", row.id)); else { delete row.id; must(await c.from("updates").insert(row)); } },
     async deleteUpdate(id) { const c = await sb(); must(await c.from("updates").delete().eq("id", id)); },
+    async multiRecOK() { const c = await sb(); const { error } = await c.from("items").select("recruitment_ids").limit(1); return !error; },
+    async hasPackages() { const c = await sb(); const { data, error } = await c.from("items").select("id").eq("kind", "bundle").eq("published", true).limit(1); return !error && (data || []).length > 0; },
+    async packagesFor(id) {
+      const c = await sb(); const ids = must(await c.from("bundle_items").select("bundle_id").eq("item_id", id)).map((r) => r.bundle_id);
+      return ids.length ? must(await c.from("items").select("*").in("id", ids).eq("published", true)) : [];
+    },
     async logVisit(v) { const c = await sb(); const { error } = await c.from("visits").insert(v); if (error) throw new Error(error.message); },
     async visitStats(days) { const c = await sb(); return must(await c.rpc("ges_visit_stats", { n_days: days })); },
     async listRecruitments(all) {
@@ -488,8 +497,21 @@
         <span>${site.youtube ? `<a href="${esc(site.youtube)}">YouTube</a>` : ""} ${site.telegram ? ` · <a href="${esc(site.telegram)}">Telegram</a>` : ""}</span>
         <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="refund.html">Refund and cancellation</a></span></div>`;
     }
+    addPackagesLink(active);
     countVisit(me);
     return { me, site };
+  }
+  // "Packages" in the top menu, shown once at least one package is published.
+  async function addPackagesLink(active) {
+    try {
+      let has = sessionStorage.getItem("ges-haspk");
+      if (has === null) { has = (await api.hasPackages()) ? "1" : "0"; sessionStorage.setItem("ges-haspk", has); }
+      const nav = document.querySelector(".site-nav"); if (has !== "1" || !nav || nav.querySelector('[data-k="packages"]')) return;
+      const a = document.createElement("a"); a.href = "index.html#packages"; a.textContent = "Packages"; a.dataset.k = "packages";
+      if (active === "packages") a.setAttribute("aria-current", "page");
+      const contact = [...nav.querySelectorAll("a")].find((x) => x.getAttribute("href") === "index.html#contact");
+      nav.insertBefore(a, contact || nav.querySelector("button, .btn"));
+    } catch (e) { /* menu link is optional */ }
   }
   // Anonymous visit count for the admin page: page name, item or recruitment opened, time, and a random code kept in this browser.
   function countVisit(me) {
