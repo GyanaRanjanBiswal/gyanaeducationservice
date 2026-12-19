@@ -19,6 +19,15 @@
 .offer{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .offer li{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;line-height:1.5}
 .about .contact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.rec-box{border-left:4px solid var(--gold);margin:18px 0 4px}
+.rec-box h2{font-size:21px;margin:0 0 2px}
+.rec-box .full{color:var(--muted);font-weight:600;margin:0 0 8px}
+.rec-box p{margin:0 0 10px;line-height:1.5}
+.rec-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0 12px}
+.rec-list a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);font-weight:600;text-decoration:none;min-height:44px}
+.rec-list a:hover,.rec-list a:focus-visible{border-color:var(--navy-2);background:var(--info-bg)}
+.rec-list a span{color:var(--gold)}
+.rec-links{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body>
@@ -35,6 +44,7 @@
 
   <div class="wrap page"><div class="layout">
     <div id="library">
+      <div id="rec-box" hidden></div>
       <div class="tabs" id="kind-tabs" aria-label="Filter by type"></div>
       <div id="lib"><p class="muted">Loading…</p></div>
     </div>
@@ -83,12 +93,29 @@
 <footer id="site-foot"></footer>
 <script src="config.js"></script>
 <script src="assets/ges.js"></script>
+<script src="assets/exams.js"></script>
 <script>
 {
   const { api, esc, card, updateHTML, KINDS } = GES;
-  let items = [], sections = [], access = new Set(), exam = "", kind = "", q = "";
+  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "";
   const lib = document.getElementById("lib");
+  function drawRec() {
+    const box = document.getElementById("rec-box");
+    if (!exam) { box.hidden = true; box.innerHTML = ""; return; }
+    const info = (window.GES_EXAMS || {})[exam] || {};
+    const list = recs.filter((r) => r.exam === exam);
+    box.className = "panel rec-box"; box.hidden = false;
+    box.innerHTML = "<h2>" + esc(exam) + "</h2>" + (info.name ? '<p class="full">' + esc(info.name) + "</p>" : "") +
+      (info.about ? "<p>" + esc(info.about) + "</p>" : "") +
+      (info.eligibility ? "<p><strong>Eligibility:</strong> " + esc(info.eligibility) + "</p>" : "") +
+      '<div class="sec-title" style="margin:14px 0 4px"><h3 style="margin:0;font-size:17px">Choose a recruitment</h3></div>' +
+      (list.length ? '<div class="rec-list">' + list.map((r) => '<a href="recruitment.html#' + esc(r.id) + '">' + esc(r.name) + "<span aria-hidden=\"true\">›</span></a>").join("") + "</div>"
+        : '<p class="muted small">Recruitments for ' + esc(exam) + " will be added here soon.</p>") +
+      '<div class="rec-links">' + (info.site ? '<a class="btn sm" href="' + esc(info.site) + '" target="_blank" rel="noopener">Official website</a>' : "") +
+      '<a class="btn sm" href="updates.html">Recruitment updates</a></div>';
+  }
   function draw() {
+    drawRec();
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     const list = items.filter((i) => (!exam || (i.exams || []).includes(exam)) && (!kind || i.kind === kind) &&
       words.every((w) => (i.title + " " + i.description + " " + (i.exams || []).join(" ")).toLowerCase().includes(w)));
@@ -110,7 +137,7 @@
     const tg = document.getElementById("tg"); if (site.telegram) tg.href = site.telegram; else tg.remove();
     chips(document.getElementById("exam-chips"), [["", "All exams"]].concat((site.exams || []).map((e) => [e, e])), "", (v) => (exam = v));
     try {
-      [items, sections, access] = await Promise.all([api.listItems(false), api.listSections(), api.myAccess()]);
+      [items, sections, access, recs] = await Promise.all([api.listItems(false), api.listSections(), api.myAccess(), (api.listRecruitments ? api.listRecruitments(false) : Promise.resolve([])).catch(() => [])]);
       const kinds = [...new Set(items.map((i) => i.kind))];
       chips(document.getElementById("kind-tabs"), [["", "Everything"]].concat(kinds.map((k) => [k, KINDS[k] || k])), "", (v) => (kind = v));
       draw();
