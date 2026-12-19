@@ -3,15 +3,25 @@
   const { api, esc, KINDS, CATS, rupee, fmtDate, today, dialog, confirmBox, toast } = GES;
   const $ = (s, el = document) => el.querySelector(s);
   const main = $("#main");
-  let site, sections = [], items = [], tab = (location.hash || "#items").slice(1);
+  let site, sections = [], items = [], recs = [], recsOK = false, tab = (location.hash || "#items").slice(1);
 
-  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["settings", "Site settings"]];
+  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["settings", "Site settings"]];
   function shell(inner) {
     main.innerHTML = `<h1>Admin</h1><div class="adm-tabs">${TABS.map(([k, t]) => `<button class="chip" style="color:var(--fg);border-color:var(--line)" data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join("")}</div><div id="pane">${inner || ""}</div>`;
     main.querySelector(".adm-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; history.replaceState(null, "", "#" + tab); render(); } };
   }
   const pane = () => $("#pane");
-  async function refresh() { [sections, items] = await Promise.all([api.listSections(), api.listItems(true)]); }
+  async function refresh() {
+    let r;
+    [sections, items, r] = await Promise.all([api.listSections(), api.listItems(true), api.listRecruitments(true).catch(() => null)]);
+    recsOK = Array.isArray(r); recs = r || [];
+  }
+  // exams in the order set in Site settings, then any others used by recruitments
+  const examOrder = () => [...new Set((site.exams || []).concat(recs.map((r) => r.exam)))];
+  const recName = (id) => { const r = recs.find((x) => x.id === id); return r ? r.exam + " · " + r.name : ""; };
+  function recSelect(id, current) {
+    return `<select id="${id}"><option value="">None</option>${examOrder().map((e) => { const list = recs.filter((r) => r.exam === e); return list.length ? `<optgroup label="${esc(e)}">${list.map((r) => `<option value="${esc(r.id)}" ${r.id === current ? "selected" : ""}>${esc(e + " · " + r.name)}</option>`).join("")}</optgroup>` : ""; }).join("")}</select>`;
+  }
 
   // ---------------- Items ----------------
   function itemsPane() {
@@ -24,7 +34,7 @@
         <span class="muted small">${items.length} items · use ↑ ↓ to change the order students see</span></div>
       ${groups.map((g) => `<section class="panel" style="margin-bottom:14px"><h2 style="font-size:19px">${esc(g.s.name)}</h2>
         ${g.list.length ? g.list.map((i, k) => `<div class="adm-row" data-row="${esc(i.id)}" data-text="${esc((i.title + " " + (i.exams || []).join(" ")).toLowerCase())}">
-          <div class="t">${esc(i.title)}<small>${esc(KINDS[i.kind] || i.kind)} · ${esc(rupee(i.price))}${(i.exams || []).length ? " · " + esc(i.exams.join(", ")) : ""}${i.kind !== "mock" && i.kind !== "bundle" && i.kind !== "link" && !i.file_path ? " · no PDF yet" : ""}</small></div>
+          <div class="t">${esc(i.title)}<small>${esc(KINDS[i.kind] || i.kind)} · ${esc(rupee(i.price))}${(i.exams || []).length ? " · " + esc(i.exams.join(", ")) : ""}${i.recruitment_id && recName(i.recruitment_id) ? " · " + esc(recName(i.recruitment_id)) : ""}${i.kind !== "mock" && i.kind !== "bundle" && i.kind !== "link" && !i.file_path ? " · no PDF yet" : ""}</small></div>
           <span class="tag ${i.published ? "ok" : "bad"}">${i.published ? "Shown" : "Hidden"}</span>
           <button class="btn sm" data-up="${esc(i.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
           <button class="btn sm" data-down="${esc(i.id)}" ${k === g.list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
@@ -143,6 +153,7 @@
         <div class="field"><label for="i-sec">Section on the home page</label><select id="i-sec"><option value="">No section</option>${sections.map((s) => `<option value="${s.id}" ${s.id === item.section_id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
       </div>
       <div class="field"><span style="font-weight:600;font-size:14px">Exams</span><div class="exam-picks">${(site.exams || []).map((e) => `<label class="check"><input type="checkbox" name="exam" value="${esc(e)}" ${(item.exams || []).includes(e) ? "checked" : ""}>${esc(e)}</label>`).join("")}</div></div>
+      ${recsOK ? `<div class="field"><label for="i-rec">Recruitment (optional)</label>${recSelect("i-rec", item.recruitment_id)}<small class="muted">Shows this item on that recruitment's page, e.g. OAVS · PGT. Add recruitments in the Recruitments tab.</small></div>` : ""}
       <div class="row2">
         <div class="field"><label for="i-price">Price in ₹ (0 = free)</label><input id="i-price" type="number" min="0" step="1" inputmode="numeric" value="${Number(item.price) || 0}"></div>
         <div class="field"><label for="i-mrp">Cut price in ₹ (optional, shown struck out)</label><input id="i-mrp" type="number" min="0" step="1" inputmode="numeric" value="${item.mrp || ""}"></div>
@@ -215,6 +226,11 @@
           pages: $("#i-pages").value ? Number($("#i-pages").value) : null, allow_download: $("#i-dl").checked,
           external_url: $("#i-url").value.trim() || null, published: $("#i-pub").checked, featured: $("#i-feat").checked
         };
+        if (recsOK) {
+          row.recruitment_id = $("#i-rec").value || null;
+          const rec = recs.find((r) => r.id === row.recruitment_id);
+          if (rec && !row.exams.includes(rec.exam)) row.exams.push(rec.exam);
+        }
         if (!row.title) throw new Error("Please add a title.");
         if (kind === "link" && row.external_url && !/^https?:\/\//i.test(row.external_url)) throw new Error("The link must start with https://");
         if (newFile) {
@@ -265,6 +281,60 @@
     };
   }
 
+  // ---------------- Recruitments ----------------
+  function recruitmentsPane() {
+    if (!recsOK) { pane().innerHTML = '<div class="msg bad">Recruitments are not switched on yet. Run the recruitments step in Supabase (SQL Editor) once, then open this tab again.</div>'; return; }
+    const ex = examOrder();
+    pane().innerHTML = `<div style="margin-bottom:12px"><button class="btn primary" id="nr">Add a recruitment</button></div>
+      <p class="muted small">Students tap an exam on the home page, then a recruitment, and see its updates, mock tests, PYQs and notes. Use ↑ ↓ to set the order, for example UGC NET Paper 1 first, then subjects.</p>
+      ${ex.map((e) => { const list = recs.filter((r) => r.exam === e); return `<section class="panel" style="margin-bottom:14px"><h2 style="font-size:19px">${esc(e)}</h2>
+        ${list.length ? list.map((r, k) => `<div class="adm-row"><div class="t">${esc(r.name)}<small>${((n) => n + (n === 1 ? " item" : " items"))(items.filter((i) => i.recruitment_id === r.id).length)}</small></div>
+          <span class="tag ${r.published !== false ? "ok" : "bad"}">${r.published !== false ? "Shown" : "Hidden"}</span>
+          <button class="btn sm" data-up="${esc(r.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+          <button class="btn sm" data-down="${esc(r.id)}" ${k === list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+          <button class="btn sm" data-edit="${esc(r.id)}">Edit</button>
+          <a class="btn sm" href="recruitment.html#${esc(r.id)}">View</a>
+          <button class="btn sm danger" data-del="${esc(r.id)}">Delete</button></div>`).join("") : '<p class="muted">None yet</p>'}</section>`; }).join("")}`;
+    $("#nr").onclick = () => recForm(null);
+    pane().onclick = async (e) => {
+      const b = e.target.closest("button[data-up],button[data-down],button[data-edit],button[data-del]"); if (!b) return;
+      const id = b.dataset.up || b.dataset.down || b.dataset.edit || b.dataset.del; const r = recs.find((x) => x.id === id); if (!r) return;
+      try {
+        if (b.dataset.edit) return recForm(r);
+        if (b.dataset.del) { if (!(await confirmBox("Delete this recruitment?", `"${r.exam} · ${r.name}" is removed. Its items and updates stay on the site.`, "Delete", true))) return; await api.deleteRecruitment(id); }
+        if (b.dataset.up || b.dataset.down) {
+          const list = recs.filter((x) => x.exam === r.exam); const k = list.indexOf(r), j = b.dataset.up ? k - 1 : k + 1; if (j < 0 || j >= list.length) return;
+          [list[k], list[j]] = [list[j], list[k]];
+          for (let n = 0; n < list.length; n++) await api.saveRecruitment({ id: list[n].id, sort: n + 1 });
+        }
+        toast("Saved"); await refresh(); recruitmentsPane();
+      } catch (err) { toast(err.message, 4000); }
+    };
+  }
+  function recForm(r) {
+    const isNew = !r; r = r || { exam: (site.exams || [])[0] || "", published: true };
+    pane().innerHTML = `<form class="panel" id="rf" style="max-width:760px"><h2>${isNew ? "Add a recruitment" : "Edit recruitment"}</h2>
+      <div class="row2"><div class="field"><label for="r-exam">Exam</label><select id="r-exam">${examOrder().map((e) => `<option value="${esc(e)}" ${e === r.exam ? "selected" : ""}>${esc(e)}</option>`).join("")}</select></div>
+        <div class="field"><label for="r-name">Recruitment or paper name</label><input id="r-name" required maxlength="120" value="${esc(r.name || "")}" placeholder="e.g. PGT, TGT, Lecturer, Paper 1 (Compulsory)"></div></div>
+      <div class="field"><label for="r-about">Short details for students (optional)</label><textarea id="r-about" maxlength="3000" placeholder="Posts, exam pattern, who can apply…">${esc(r.about || "")}</textarea></div>
+      <div class="field"><label for="r-link">Official link (optional)</label><input id="r-link" type="url" value="${esc(r.official_link || "")}" placeholder="https://"></div>
+      <div class="field"><label class="check"><input id="r-pub" type="checkbox" ${r.published !== false ? "checked" : ""}>Show to students</label></div>
+      <div id="rmsg"></div><div style="display:flex;gap:8px"><button class="btn primary" type="submit">${isNew ? "Add" : "Save"}</button><button class="btn" type="button" id="rc">Cancel</button></div></form>`;
+    $("#rc").onclick = recruitmentsPane;
+    $("#rf").onsubmit = async (e) => {
+      e.preventDefault();
+      const link = $("#r-link").value.trim(); const exam = $("#r-exam").value;
+      try {
+        if (!$("#r-name").value.trim()) throw new Error("Please add a name.");
+        if (link && !/^https?:\/\//i.test(link)) throw new Error("The link must start with https://");
+        const row = { exam, name: $("#r-name").value.trim(), about: $("#r-about").value, official_link: link || null, published: $("#r-pub").checked };
+        if (isNew) row.sort = recs.filter((x) => x.exam === exam).length + 1; else { row.id = r.id; if (exam !== r.exam) row.sort = recs.filter((x) => x.exam === exam).length + 1; }
+        await api.saveRecruitment(row); toast("Saved"); await refresh(); recruitmentsPane();
+      } catch (err) { $("#rmsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
+    };
+    $("#r-name").focus();
+  }
+
   // ---------------- Updates ----------------
   async function updatesPane() {
     const list = await api.listUpdates(true);
@@ -286,6 +356,7 @@
       <div class="row2"><div class="field"><label for="u-cat">Type of update</label><select id="u-cat">${Object.entries(CATS).map(([k, t]) => `<option value="${k}" ${k === u.category ? "selected" : ""}>${t}</option>`).join("")}</select></div>
         <div class="field"><label for="u-date">Date posted</label><input id="u-date" type="date" value="${esc(u.post_date || today())}"></div>
         <div class="field"><label for="u-last">Last date to apply (optional)</label><input id="u-last" type="date" value="${esc(u.last_date || "")}"></div></div>
+      ${recsOK ? `<div class="field"><label for="u-rec">Recruitment (optional)</label>${recSelect("u-rec", u.recruitment_id)}<small class="muted">Shows this update on that recruitment's page too.</small></div>` : ""}
       <div class="field"><label for="u-title">Headline</label><input id="u-title" required maxlength="200" value="${esc(u.title || "")}" placeholder="e.g. OSSC CGL 2027 notification out: 450 posts"></div>
       <div class="field"><label for="u-body">Details for students</label><textarea id="u-body" maxlength="6000" placeholder="Posts, eligibility, fee, exam date, how to apply…">${esc(u.body || "")}</textarea></div>
       <div class="field"><label for="u-link">Official notice link (optional)</label><input id="u-link" type="url" value="${esc(u.link || "")}" placeholder="https://"></div>
@@ -297,7 +368,9 @@
       const link = $("#u-link").value.trim();
       try {
         if (link && !/^https?:\/\//i.test(link)) throw new Error("The link must start with https://");
-        await api.saveUpdate({ id: isNew ? undefined : u.id, category: $("#u-cat").value, title: $("#u-title").value.trim(), body: $("#u-body").value, link: link || null, post_date: $("#u-date").value || today(), last_date: $("#u-last").value || null, pinned: $("#u-pin").checked, published: $("#u-pub").checked });
+        const row = { id: isNew ? undefined : u.id, category: $("#u-cat").value, title: $("#u-title").value.trim(), body: $("#u-body").value, link: link || null, post_date: $("#u-date").value || today(), last_date: $("#u-last").value || null, pinned: $("#u-pin").checked, published: $("#u-pub").checked };
+        if (recsOK) row.recruitment_id = $("#u-rec").value || null;
+        await api.saveUpdate(row);
         toast("Saved"); updatesPane();
       } catch (err) { $("#umsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
     };
@@ -363,6 +436,7 @@
     try {
       if (tab === "items") itemsPane();
       else if (tab === "sections") sectionsPane();
+      else if (tab === "recruitments") recruitmentsPane();
       else if (tab === "updates") await updatesPane();
       else if (tab === "students") await studentsPane();
       else settingsPane();
