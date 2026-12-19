@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Recruitment · Gyana Education Service</title>
+<meta name="claude:search" content="Page for one recruitment under an exam, such as OAVS PGT or SSB Lecturer. Shows short details and the official link, then sections for recruitment updates, mock tests, PYQs and notes for that recruitment.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0D2B5E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,700;7..72,800&family=Mukta:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/ges.css">
+<style>
+.rec-head{border-left:4px solid var(--gold)}
+.rec-head h1{margin:6px 0 4px}
+.rec-head .about{white-space:pre-line;line-height:1.55;margin:8px 0 12px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.jump a{font:600 14px var(--body);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--navy-2)}
+.others{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="site-head"></div>
+<main class="wrap page" id="main"><p class="muted">Loading…</p></main>
+<footer id="site-foot"></footer>
+<script src="config.js"></script>
+<script src="assets/ges.js"></script>
+<script src="assets/exams.js"></script>
+<script>
+{
+  const { api, esc, card, updateHTML } = GES;
+  const main = document.getElementById("main");
+  // order of sections on the page: [heading, item kinds]
+  const PARTS = [["Mock tests", ["mock"]], ["PYQs", ["pyq"]], ["Notes and study material", ["notes", "material"]], ["Packages", ["bundle"]], ["Links", ["link"]]];
+  let site;
+
+  async function show() {
+    const id = decodeURIComponent((location.hash || "").slice(1));
+    main.innerHTML = '<p class="muted">Loading…</p>';
+    try {
+      const r = id ? await api.getRecruitment(id) : null;
+      if (!r) { main.innerHTML = '<div class="empty"><h2>This recruitment is not available</h2><p><a href="index.html#library">Go back to the library</a></p></div>'; return; }
+      document.title = r.exam + " " + r.name + " · Gyana Education Service";
+      const [items, ups, access, recs] = await Promise.all([
+        api.listItems(false), api.listUpdates(false).catch(() => []), api.myAccess().catch(() => new Set()), api.listRecruitments(false).catch(() => [])
+      ]);
+      const mine = items.filter((i) => i.recruitment_id === r.id);
+      const news = ups.filter((u) => u.recruitment_id === r.id);
+      const info = (window.GES_EXAMS || {})[r.exam] || {};
+      const link = r.official_link || info.site || "";
+      const parts = PARTS.map(([h, kinds], n) => ({ h, key: "p" + n, list: mine.filter((i) => kinds.includes(i.kind)) })).filter((p) => p.list.length);
+      const others = recs.filter((x) => x.exam === r.exam && x.id !== r.id);
+      main.innerHTML =
+        '<p><a href="index.html#library">← Back to the library</a></p>' +
+        '<section class="panel rec-head"><div class="tags"><span class="tag">' + esc(r.exam) + "</span></div>" +
+        "<h1>" + esc(r.exam + " " + r.name) + "</h1>" +
+        (info.name ? '<p class="muted" style="margin:0">' + esc(info.name) + "</p>" : "") +
+        (r.about ? '<p class="about">' + esc(r.about) + "</p>" : "") +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + (link ? '<a class="btn sm" href="' + esc(link) + '" target="_blank" rel="noopener">Official website</a>' : "") +
+        '<a class="btn sm" href="https://wa.me/' + esc(site.whatsapp) + '">Ask on WhatsApp</a></div>' +
+        ((news.length ? 1 : 0) + parts.length > 1 ? '<nav class="jump" aria-label="Sections">' + (news.length ? '<a href="#" data-go="upd">Updates</a>' : "") + parts.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + "</nav>" : "") +
+        "</section>" +
+        (news.length ? '<div class="sec-title" id="upd"><h2>Updates</h2></div><div class="panel">' + news.map((u) => updateHTML(u, false)).join("") + "</div>" : "") +
+        parts.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + '</h2><span class="muted small">' + p.list.length + " item" + (p.list.length > 1 ? "s" : "") + '</span></div><div class="grid">' + p.list.map((i) => card(i, access)).join("") + "</div>").join("") +
+        (!news.length && !parts.length ? '<div class="empty" style="margin-top:18px">Material for ' + esc(r.exam + " " + r.name) + " will be added here soon. WhatsApp us on " + esc(site.phone) + " to ask what's coming.</div>" : "") +
+        (others.length ? '<div class="sec-title"><h2>More ' + esc(r.exam) + ' recruitments</h2></div><div class="others">' + others.map((x) => '<a class="btn sm" href="recruitment.html#' + esc(x.id) + '">' + esc(x.name) + "</a>").join("") + "</div>" : "");
+      const jump = main.querySelector(".jump");
+      if (jump) jump.onclick = (e) => { const a = e.target.closest("[data-go]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: "smooth" }); };
+      window.scrollTo(0, 0);
+    } catch (e) { main.innerHTML = '<div class="msg bad">This page could not load: ' + esc(e.message) + "</div>"; }
+  }
+  (async () => {
+    site = (await GES.layout("library")).site;
+    await show();
+    window.addEventListener("hashchange", show);
+  })();
+}
+</script>
+</body>
+</html>
