@@ -57,7 +57,13 @@
     if (item.kind === "bundle") {
       const ids = await api.getBundle(item.id); const all = await api.listItems(false);
       const inc = all.filter((i) => ids.includes(i.id));
-      extra = '<h2 style="margin-top:28px">This package includes</h2>' + (inc.length ? '<div class="grid">' + inc.map((i) => GES.card(i, has ? new Set(inc.map((x) => x.id)) : access)).join("") + "</div>" : '<p class="muted">Items will be added soon.</p>');
+      const worth = inc.reduce((s, i) => s + (Number(i.price) || 0), 0);
+      extra = '<h2 style="margin-top:28px">This package includes ' + inc.length + (inc.length === 1 ? " item" : " items") + '</h2>' +
+        (worth > Number(item.price) && Number(item.price) > 0 ? '<p class="muted">Bought one by one, these cost ' + esc(rupee(worth)) + '. In this package you pay ' + esc(rupee(item.price)) + '.</p>' : "") + (inc.length ? '<div class="grid">' + inc.map((i) => GES.card(i, has ? new Set(inc.map((x) => x.id)) : access)).join("") + "</div>" : '<p class="muted">Items will be added soon.</p>');
+    }
+    if (item.kind !== "bundle" && !has && api.packagesFor) {
+      const pk = await api.packagesFor(item.id).catch(() => []);
+      if (pk.length) extra += '<h2 style="margin-top:28px">Also in ' + (pk.length === 1 ? "this package" : "these packages") + '</h2><p class="muted">Get this item with more material in one payment.</p><div class="grid">' + pk.map((p) => GES.card(p, access)).join("") + "</div>";
     }
     document.title = item.title + " · Gyana Education Service";
     main.innerHTML = '<p class="small"><a href="index.html#library">← Back to the library</a></p><div class="item-head"><div>' +
