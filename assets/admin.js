@@ -5,7 +5,7 @@
   const main = $("#main");
   let site, sections = [], items = [], recs = [], recsOK = false, tab = (location.hash || "#items").slice(1);
 
-  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["settings", "Site settings"]];
+  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["visitors", "Visitors"], ["settings", "Site settings"]];
   function shell(inner) {
     main.innerHTML = `<h1>Admin</h1><div class="adm-tabs">${TABS.map(([k, t]) => `<button class="chip" style="color:var(--fg);border-color:var(--line)" data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join("")}</div><div id="pane">${inner || ""}</div>`;
     main.querySelector(".adm-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; history.replaceState(null, "", "#" + tab); render(); } };
@@ -408,6 +408,44 @@
     };
   }
 
+  // ---------------- Visitors ----------------
+  async function visitorsPane(days) {
+    days = days || 30;
+    let st;
+    try { st = await api.visitStats(days); }
+    catch (e) { pane().innerHTML = '<section class="panel"><h2 style="font-size:19px">Visitors</h2><p>Visitor counts are not switched on yet. Run the visitors step in Supabase (SQL Editor) once, then open this tab again.</p></section>'; return; }
+    const pd = (n) => String(n).padStart(2, "0");
+    const istDay = (ms) => { const d = new Date(ms + 5.5 * 36e5); return d.getUTCFullYear() + "-" + pd(d.getUTCMonth() + 1) + "-" + pd(d.getUTCDate()); };
+    const byDay = new Map((st.daily || []).map((d) => [String(d.day).slice(0, 10), d]));
+    const todayKey = istDay(Date.now());
+    const sum = (n) => { let v = 0, w = 0; for (let i = 0; i < n; i++) { const d = byDay.get(istDay(Date.now() - i * 864e5)); if (d) { v += +d.visits; w += +d.visitors; } } return { v, w }; };
+    const t = byDay.get(todayKey) || { visits: 0, visitors: 0 }, w7 = sum(7);
+    const last = []; for (let i = 13; i >= 0; i--) { const k = istDay(Date.now() - i * 864e5); last.push({ k, d: byDay.get(k) || { visits: 0, visitors: 0 } }); }
+    const max = Math.max(1, ...last.map((x) => +x.d.visits));
+    const PAGE = { "index.html": "Home page", "item.html": "Item pages", "recruitment.html": "Recruitment pages", "updates.html": "Recruitment updates", "my.html": "My Library", "login.html": "Log in", "privacy.html": "Privacy", "terms.html": "Terms", "refund.html": "Refund and cancellation" };
+    const refName = (r) => r.path === "item.html" ? ((items.find((i) => i.id === r.ref) || {}).title || "An item that was deleted")
+      : r.path === "recruitment.html" ? (recName(r.ref) || "A recruitment that was deleted") : r.ref;
+    const fmt = (k) => { const [y, m, d] = k.split("-"); return d + "/" + m; };
+    pane().innerHTML = `<section class="panel">
+      <div class="sec-title" style="margin-top:0"><h2 style="font-size:19px;margin:0">Visitors</h2>
+        <span><button class="btn sm" data-days="7" ${days === 7 ? 'aria-pressed="true"' : ""}>7 days</button> <button class="btn sm" data-days="30" ${days === 30 ? 'aria-pressed="true"' : ""}>30 days</button> <button class="btn sm" data-days="90" ${days === 90 ? 'aria-pressed="true"' : ""}>90 days</button></span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0">
+        <div class="panel" style="padding:12px"><div class="muted small">Today</div><div style="font:800 26px var(--display)">${+t.visitors}</div><div class="small">people, ${+t.visits} page opens</div></div>
+        <div class="panel" style="padding:12px"><div class="muted small">Last 7 days</div><div style="font:800 26px var(--display)">${w7.v}</div><div class="small">page opens</div></div>
+        <div class="panel" style="padding:12px"><div class="muted small">Last ${days} days</div><div style="font:800 26px var(--display)">${+st.total.visitors}</div><div class="small">people, ${+st.total.visits} page opens</div></div>
+      </div>
+      <h3 style="font-size:16px;margin:16px 0 6px">People each day (last 14 days)</h3>
+      <div style="display:grid;gap:4px">${last.map((x) => `<div style="display:grid;grid-template-columns:48px 1fr 40px;gap:8px;align-items:center;font-size:14px"><span class="muted">${fmt(x.k)}</span><span style="background:var(--info-bg);border-radius:4px;height:14px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round((+x.d.visits / max) * 100)}%;background:var(--navy-2)"></span></span><span style="text-align:right">${+x.d.visitors}</span></div>`).join("")}</div>
+      <p class="muted small" style="margin-top:4px">The bar shows page opens; the number is people.</p>
+      <h3 style="font-size:16px;margin:18px 0 6px">Most opened mock tests, notes and recruitments</h3>
+      ${(st.refs || []).length ? `<div class="list">${st.refs.map((r) => `<div class="row" style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(refName(r))}</span><span class="muted small" style="white-space:nowrap">${+r.visitors} people · ${+r.visits} opens</span></div>`).join("")}</div>` : '<p class="muted">No item opened yet.</p>'}
+      <h3 style="font-size:16px;margin:18px 0 6px">Most opened pages</h3>
+      ${(st.pages || []).length ? st.pages.map((p) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(PAGE[p.path] || p.path)}</span><span class="muted small">${+p.visits} opens</span></div>`).join("") : '<p class="muted">No visits yet.</p>'}
+      <p class="muted small" style="margin-top:12px">Counts are anonymous: no names or phone numbers. Each page is counted once per visit, and your own admin visits are not counted. Old mock test links that open outside this site are not counted.</p>
+    </section>`;
+    pane().querySelectorAll("[data-days]").forEach((b) => (b.onclick = () => visitorsPane(+b.dataset.days)));
+  }
+
   // ---------------- Settings ----------------
   function settingsPane() {
     const s = site;
@@ -415,6 +453,8 @@
       <div class="field"><label for="s-ht">Home page headline</label><input id="s-ht" maxlength="120" value="${esc(s.hero_title)}"></div>
       <div class="field"><label for="s-hx">Line under the headline</label><textarea id="s-hx" maxlength="400" style="min-height:70px">${esc(s.hero_text)}</textarea></div>
       <div class="field"><label for="s-an">Announcement strip at the top (leave empty to hide)</label><input id="s-an" maxlength="200" value="${esc(s.announcement || "")}"></div>
+      <div class="field"><label for="s-tk">News bar promotions (moving bar at the top of the home page)</label><textarea id="s-tk" maxlength="1200" style="min-height:90px" placeholder="One line each, for example:\nOAVS 2026 PGT mock test series is open\nSSB Lab Assistant group: join on WhatsApp | https://wa.me/919776188019">${esc(s.ticker_promos || "")}</textarea><small class="muted">One promotion per line. To add a link, put | and the link after it. The bar also shows your recruitment updates and anything you added in the last 14 days, with a blinking NEW.</small></div>
+      <div class="field"><label class="check"><input id="s-tko" type="checkbox" ${s.ticker_off ? "checked" : ""}>Hide the news bar</label></div>
       <div class="row2"><div class="field"><label for="s-ph">Phone</label><input id="s-ph" value="${esc(s.phone)}"></div>
         <div class="field"><label for="s-wa">WhatsApp number with 91</label><input id="s-wa" value="${esc(s.whatsapp)}"></div></div>
       <div class="row2"><div class="field"><label for="s-yt">YouTube link</label><input id="s-yt" type="url" value="${esc(s.youtube || "")}"></div>
@@ -425,7 +465,7 @@
       ${GES.LIVE ? "" : ' <button class="btn danger" type="button" id="reset">Reset preview data</button>'}</form>`;
     $("#sf").onsubmit = async (e) => {
       e.preventDefault();
-      const ns = Object.assign({}, site, { hero_title: $("#s-ht").value.trim(), hero_text: $("#s-hx").value.trim(), announcement: $("#s-an").value.trim(), phone: $("#s-ph").value.trim(), whatsapp: $("#s-wa").value.replace(/\D/g, ""), youtube: $("#s-yt").value.trim(), telegram: $("#s-tg").value.trim(), exams: $("#s-ex").value.split(",").map((x) => x.trim()).filter(Boolean), free_needs_login: $("#s-fl").checked });
+      const ns = Object.assign({}, site, { hero_title: $("#s-ht").value.trim(), hero_text: $("#s-hx").value.trim(), announcement: $("#s-an").value.trim(), phone: $("#s-ph").value.trim(), whatsapp: $("#s-wa").value.replace(/\D/g, ""), youtube: $("#s-yt").value.trim(), telegram: $("#s-tg").value.trim(), exams: $("#s-ex").value.split(",").map((x) => x.trim()).filter(Boolean), free_needs_login: $("#s-fl").checked, ticker_promos: $("#s-tk").value.trim(), ticker_off: $("#s-tko").checked });
       try { await api.saveSettings(ns); site = ns; toast("Settings saved"); } catch (err) { toast(err.message, 4000); }
     };
     const r = $("#reset"); if (r) r.onclick = async () => { if (await confirmBox("Reset the preview?", "This puts the sample data back and logs you out of the preview.", "Reset", true)) { await api.resetPreview(); location.href = "index.html"; } };
@@ -439,6 +479,7 @@
       else if (tab === "recruitments") recruitmentsPane();
       else if (tab === "updates") await updatesPane();
       else if (tab === "students") await studentsPane();
+      else if (tab === "visitors") await visitorsPane();
       else settingsPane();
     } catch (e) { pane().innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
   }
