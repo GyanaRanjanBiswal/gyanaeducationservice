@@ -199,7 +199,7 @@
       (info.about ? "<p>" + esc(info.about) + "</p>" : "") +
       (info.eligibility ? "<p><strong>Eligibility:</strong> " + esc(info.eligibility) + "</p>" : "") +
       '<div class="sec-title" style="margin:14px 0 4px"><h3 style="margin:0;font-size:17px">Choose a recruitment</h3></div>' +
-      (list.length ? '<div class="rec-list">' + list.map((r) => '<a href="recruitment.html#' + esc(r.id) + '">' + esc(r.name) + "<span aria-hidden=\"true\">›</span></a>").join("") + "</div>"
+      (list.length ? '<div class="rec-list">' + list.map((r) => '<a href="' + esc(GES.recUrl ? GES.recUrl(r) : "recruitment.html#" + r.id) + '">' + esc(r.name) + "<span aria-hidden=\"true\">›</span></a>").join("") + "</div>"
         : '<p class="muted small">Recruitments for ' + esc(exam) + " will be added here soon.</p>") +
       '<div class="rec-links">' + (info.site ? '<a class="btn sm" href="' + esc(info.site) + '" target="_blank" rel="noopener">Official website</a>' : "") +
       '<a class="btn sm" href="updates.html">Recruitment updates</a></div>';
