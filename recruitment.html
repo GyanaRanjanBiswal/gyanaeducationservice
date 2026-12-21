@@ -17,6 +17,29 @@
 .jump a{font:600 14px var(--body);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--fg);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .jump a:hover{border-color:var(--navy-2)}
 .others{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.status-box{border:1px solid var(--gold);background:var(--gold-soft);border-radius:var(--r);padding:12px 16px;margin:16px 0 0;line-height:1.55}
+.status-box b{display:block;color:var(--navy-2);margin-bottom:2px}
+:root[data-theme="dark"] .status-box b{color:#9cc0ff}
+.rich{line-height:1.6}
+.rich h3{font-size:17px;margin:16px 0 4px}
+.rich h3:first-child{margin-top:0}
+.rich p{margin:0 0 8px}
+.rich ul{margin:0 0 8px;padding-left:20px}
+.rich li{margin:3px 0}
+.tline{list-style:none;padding:0;margin:0;border-left:3px solid var(--gold);padding-left:16px}
+.tline li{position:relative;margin:0 0 12px;line-height:1.5}
+.tline li::before{content:"";position:absolute;left:-23px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--navy-2);border:2px solid var(--surface)}
+.tline b{display:block;color:var(--navy-2)}
+:root[data-theme="dark"] .tline b{color:#9cc0ff}
+.src{font-size:14px;color:var(--muted);margin-top:10px}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:6px 0 12px;border:1px solid var(--line);border-radius:var(--r)}
+.tbl{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.45}
+.tbl thead th{background:var(--info-bg);color:var(--navy-2);font-weight:700;white-space:nowrap}
+:root[data-theme="dark"] .tbl thead th{color:#9cc0ff}
+.tbl tbody th{font-weight:700;white-space:nowrap}
+.tbl tbody tr:last-child th,.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td.yes{color:var(--ok);font-weight:700}
 </style>
 </head>
 <body>
@@ -33,14 +56,50 @@
   // order of sections on the page: [heading, item kinds]
   const PARTS = [["Mock tests", ["mock"]], ["PYQs", ["pyq"]], ["Notes and study material", ["notes", "material"]], ["Packages", ["bundle"]], ["Links", ["link"]]];
   let site;
+  // "# heading", "- bullet", blank line = new paragraph
+  function rich(t) {
+    let html = "", list = false, rows = [];
+    const flush = () => {
+      if (!rows.length) return;
+      const cells = rows.map((l) => l.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim()));
+      const body = cells.filter((c) => !c.every((x) => /^:?-{2,}:?$/.test(x)));
+      html += '<div class="tbl-wrap"><table class="tbl"><thead><tr>' + body[0].map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
+        body.slice(1).map((row) => "<tr>" + row.map((c, i) => (i === 0 ? "<th scope=\"row\">" : (/^yes$/i.test(c) ? '<td class="yes">' : "<td>")) + esc(c) + (i === 0 ? "</th>" : "</td>")).join("") + "</tr>").join("") + "</tbody></table></div>";
+      rows = [];
+    };
+    const close = () => { if (list) { html += "</ul>"; list = false; } flush(); };
+    String(t || "").split(/\r?\n/).forEach((line) => {
+      const s = line.trim();
+      if (s.startsWith("|")) { if (list) { html += "</ul>"; list = false; } rows.push(s); return; }
+      flush();
+      if (!s) { close(); return; }
+      if (s.startsWith("#")) { close(); html += "<h3>" + esc(s.replace(/^#+\s*/, "")) + "</h3>"; }
+      else if (/^[-•*]\s+/.test(s)) { if (!list) { html += "<ul>"; list = true; } html += "<li>" + esc(s.replace(/^[-•*]\s+/, "")) + "</li>"; }
+      else { close(); html += "<p>" + esc(s) + "</p>"; }
+    });
+    close(); return html;
+  }
+  function timeline(t) {
+    const rows = String(t || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf("|"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ["", l]; });
+    return rows.length ? '<ol class="tline">' + rows.map(([y, x]) => "<li>" + (y ? "<b>" + esc(y) + "</b>" : "") + esc(x) + "</li>").join("") + "</ol>" : "";
+  }
 
   async function show() {
     const id = decodeURIComponent((location.hash || "").slice(1));
+    const slug = new URLSearchParams(location.search).get("r") || "";
     main.innerHTML = '<p class="muted">Loading…</p>';
     try {
-      const r = id ? await api.getRecruitment(id) : null;
+      let r = null;
+      if (slug) r = (await api.listRecruitments(false).catch(() => [])).find((x) => GES.recSlug(x) === slug || x.id === slug) || null;
+      if (!r && id) r = await api.getRecruitment(id);
       if (!r) { main.innerHTML = '<div class="empty"><h2>This recruitment is not available</h2><p><a href="index.html#library">Go back to the library</a></p></div>'; return; }
-      document.title = r.exam + " " + r.name + " · Gyana Education Service";
+      const hasInfo = ["eligibility", "selection", "syllabus", "cutoff", "status_note", "timeline"].some((k) => String(r[k] || "").trim());
+      document.title = r.exam + " " + r.name + (hasInfo ? " Recruitment: Eligibility, Selection Process" + (String(r.syllabus || "").trim() ? ", Syllabus" : "") + (String(r.cutoff || "").trim() ? ", Cut-off" : "") + (String(r.status_note || "").trim() ? " and Status" : "") : "") + " · Gyana Education Service";
+      const plain = (t) => String(t || "").replace(/^[#\-•*\s]+/gm, "").replace(/\s+/g, " ").trim();
+      const desc = (plain(r.status_note) + " " + plain(r.about) + " " + plain(r.eligibility)).trim().slice(0, 155) || (r.exam + " " + r.name + " mock tests, PYQs, notes and updates from Gyana Education Service.");
+      let md = document.querySelector('meta[name="description"]'); if (!md) { md = document.createElement("meta"); md.name = "description"; document.head.appendChild(md); } md.content = desc;
+      let cn = document.querySelector('link[rel="canonical"]'); if (!cn) { cn = document.createElement("link"); cn.rel = "canonical"; document.head.appendChild(cn); } cn.href = new URL(GES.recUrl(r), location.href).href;
+      if (!slug && history.replaceState) history.replaceState(null, "", GES.recUrl(r));
       const [items, ups, access, recs] = await Promise.all([
         api.listItems(false), api.listUpdates(false).catch(() => []), api.myAccess().catch(() => new Set()), api.listRecruitments(false).catch(() => [])
       ]);
@@ -50,6 +109,15 @@
       const link = r.official_link || info.site || "";
       const parts = PARTS.map(([h, kinds], n) => ({ h, key: "p" + n, list: mine.filter((i) => kinds.includes(i.kind)) })).filter((p) => p.list.length);
       const others = recs.filter((x) => x.exam === r.exam && x.id !== r.id);
+      const fmtD = (d) => { try { return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d; } };
+      const okLink = (u) => u && /^https?:\/\//i.test(u);
+      const info2 = [];
+      if (String(r.timeline || "").trim()) info2.push({ h: "About this recruitment", key: "tl", html: '<div class="panel">' + timeline(r.timeline) + "</div>" });
+      if (String(r.eligibility || "").trim()) info2.push({ h: "Eligibility criteria", key: "elig", html: '<div class="panel rich">' + rich(r.eligibility) + "</div>" });
+      if (String(r.selection || "").trim()) info2.push({ h: "Selection process", key: "sel", html: '<div class="panel rich">' + rich(r.selection) + "</div>" });
+      if (String(r.syllabus || "").trim()) info2.push({ h: "Syllabus", key: "syl", html: '<div class="panel rich">' + rich(r.syllabus) + "</div>" });
+      if (String(r.cutoff || "").trim()) info2.push({ h: "Cut-off marks", key: "cut", html: '<div class="panel rich">' + rich(r.cutoff) + "</div>" });
+      const srcLine = info2.length && (r.source_name || r.source_link || r.checked_on) ? '<p class="src">Source: ' + (okLink(r.source_link) ? '<a href="' + esc(r.source_link) + '" target="_blank" rel="noopener">' + esc(r.source_name || "Official advertisement") + "</a>" : esc(r.source_name || "Official advertisement")) + (r.checked_on ? " · checked on " + esc(fmtD(r.checked_on)) : "") + ". Please confirm with the official advertisement before you apply.</p>" : "";
       main.innerHTML =
         '<p><a href="index.html#library">← Back to the library</a></p>' +
         '<section class="panel rec-head"><div class="tags"><span class="tag">' + esc(r.exam) + "</span></div>" +
@@ -58,12 +126,14 @@
         (r.about ? '<p class="about">' + esc(r.about) + "</p>" : "") +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + (link ? '<a class="btn sm" href="' + esc(link) + '" target="_blank" rel="noopener">Official website</a>' : "") +
         '<a class="btn sm" href="https://wa.me/' + esc(site.whatsapp) + '">Ask on WhatsApp</a></div>' +
-        ((news.length ? 1 : 0) + parts.length > 1 ? '<nav class="jump" aria-label="Sections">' + (news.length ? '<a href="#" data-go="upd">Updates</a>' : "") + parts.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + "</nav>" : "") +
+        (String(r.status_note || "").trim() ? '<div class="status-box"><b>Current status</b>' + esc(r.status_note).replace(/\n/g, "<br>") + "</div>" : "") +
+        ((news.length ? 1 : 0) + parts.length + info2.length > 1 ? '<nav class="jump" aria-label="Sections">' + info2.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + (news.length ? '<a href="#" data-go="upd">Updates</a>' : "") + parts.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + "</nav>" : "") +
         "</section>" +
+        info2.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + "</h2></div>" + p.html).join("") + srcLine +
         (news.length ? '<div class="sec-title" id="upd"><h2>Updates</h2></div><div class="panel">' + news.map((u) => updateHTML(u, false)).join("") + "</div>" : "") +
         parts.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + '</h2><span class="muted small">' + p.list.length + " item" + (p.list.length > 1 ? "s" : "") + '</span></div><div class="grid">' + p.list.map((i) => card(i, access)).join("") + "</div>").join("") +
-        (!news.length && !parts.length ? '<div class="empty" style="margin-top:18px">Material for ' + esc(r.exam + " " + r.name) + " will be added here soon. WhatsApp us on " + esc(site.phone) + " to ask what's coming.</div>" : "") +
-        (others.length ? '<div class="sec-title"><h2>More ' + esc(r.exam) + ' recruitments</h2></div><div class="others">' + others.map((x) => '<a class="btn sm" href="recruitment.html#' + esc(x.id) + '">' + esc(x.name) + "</a>").join("") + "</div>" : "");
+        (!news.length && !parts.length ? '<div class="empty" style="margin-top:18px">Mock tests, PYQs and notes for ' + esc(r.exam + " " + r.name) + " will be added here soon. WhatsApp us on " + esc(site.phone) + " to ask what's coming.</div>" : "") +
+        (others.length ? '<div class="sec-title"><h2>More ' + esc(r.exam) + ' recruitments</h2></div><div class="others">' + others.map((x) => '<a class="btn sm" href="' + esc(GES.recUrl(x)) + '">' + esc(x.name) + "</a>").join("") + "</div>" : "");
       const jump = main.querySelector(".jump");
       if (jump) jump.onclick = (e) => { const a = e.target.closest("[data-go]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: "smooth" }); };
       window.scrollTo(0, 0);
