@@ -3,7 +3,7 @@
   const { api, esc, KINDS, CATS, rupee, fmtDate, today, dialog, confirmBox, toast } = GES;
   const $ = (s, el = document) => el.querySelector(s);
   const main = $("#main");
-  let site, sections = [], items = [], recs = [], recsOK = false, multiOK = false, tab = (location.hash || "#items").slice(1);
+  let site, sections = [], items = [], recs = [], recsOK = false, multiOK = false, detailsOK = false, sylOK = false, cutOK = false, tab = (location.hash || "#items").slice(1);
 
   const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["visitors", "Visitors"], ["settings", "Site settings"]];
   function shell(inner) {
@@ -16,6 +16,9 @@
     [sections, items, r] = await Promise.all([api.listSections(), api.listItems(true), api.listRecruitments(true).catch(() => null)]);
     recsOK = Array.isArray(r); recs = r || [];
     multiOK = recsOK && (api.multiRecOK ? await api.multiRecOK().catch(() => false) : false);
+    detailsOK = recsOK && (api.recDetailsOK ? await api.recDetailsOK().catch(() => false) : false);
+    sylOK = detailsOK && (api.recSyllabusOK ? await api.recSyllabusOK().catch(() => false) : false);
+    cutOK = detailsOK && (api.recCutoffOK ? await api.recCutoffOK().catch(() => false) : false);
   }
   const recIds = (i) => [...new Set([].concat(i.recruitment_ids || [], i.recruitment_id ? [i.recruitment_id] : []))];
   function recChecks(current) {
@@ -310,7 +313,7 @@
           <button class="btn sm" data-up="${esc(r.id)}" ${k === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
           <button class="btn sm" data-down="${esc(r.id)}" ${k === list.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
           <button class="btn sm" data-edit="${esc(r.id)}">Edit</button>
-          <a class="btn sm" href="recruitment.html#${esc(r.id)}">View</a>
+          <a class="btn sm" href="${esc(GES.recUrl(r))}">View</a>
           <button class="btn sm danger" data-del="${esc(r.id)}">Delete</button></div>`).join("") : '<p class="muted">None yet</p>'}</section>`; }).join("")}`;
     $("#nr").onclick = () => recForm(null);
     pane().onclick = async (e) => {
@@ -335,8 +338,22 @@
         <div class="field"><label for="r-name">Recruitment or paper name</label><input id="r-name" required maxlength="120" value="${esc(r.name || "")}" placeholder="e.g. PGT, TGT, Lecturer, Paper 1 (Compulsory)"></div></div>
       <div class="field"><label for="r-about">Short details for students (optional)</label><textarea id="r-about" maxlength="3000" placeholder="Posts, exam pattern, who can apply…">${esc(r.about || "")}</textarea></div>
       <div class="field"><label for="r-link">Official link (optional)</label><input id="r-link" type="url" value="${esc(r.official_link || "")}" placeholder="https://"></div>
+      <h3 style="font-size:17px;margin:18px 0 4px">Details students see on this recruitment's page</h3>
+      <p class="muted small" style="margin:0 0 8px">All optional. Start a line with # for a small heading, with - for a bullet point, or write a table with | between columns (first row is the heading), e.g. | Subject | B.Ed required |</p>
+      <div class="field"><label for="r-status">Current status (shows in a box at the top)</label><textarea id="r-status" maxlength="1500" style="min-height:70px" placeholder="e.g. Court case going on. Next hearing: 5 January 2027.">${esc(r.status_note || "")}</textarea></div>
+      <div class="field"><label for="r-elig">Eligibility</label><textarea id="r-elig" maxlength="8000" style="min-height:160px" placeholder="# Who can apply&#10;- Master's degree with 50% marks&#10;# Age&#10;- 21 to 38 years">${esc(r.eligibility || "")}</textarea></div>
+      <div class="field"><label for="r-sel">Selection process</label><textarea id="r-sel" maxlength="8000" style="min-height:140px" placeholder="- Written test: 100 questions, 150 marks">${esc(r.selection || "")}</textarea></div>
+      <div class="field"><label for="r-syl">Syllabus</label><textarea id="r-syl" maxlength="20000" style="min-height:140px" placeholder="# Paper I&#10;- General English (50 marks)">${esc(r.syllabus || "")}</textarea></div>
+      <div class="field"><label for="r-cut">Cut-off marks</label><textarea id="r-cut" maxlength="20000" style="min-height:140px" placeholder="# Last recruitment&#10;| Subject | UR | SEBC | SC | ST |">${esc(r.cutoff || "")}</textarea></div>
+      <div class="field"><label for="r-time">Timeline (one line each: year | what happened)</label><textarea id="r-time" maxlength="5000" style="min-height:110px" placeholder="2018 | Advertisement No. 003/2018&#10;2024 | Advertisement No. 04/2024, 786 posts">${esc(r.timeline || "")}</textarea></div>
+      <div class="row2"><div class="field"><label for="r-src">Source (e.g. OAVS Advt. No. 1/2026)</label><input id="r-src" maxlength="200" value="${esc(r.source_name || "")}"></div>
+        <div class="field"><label for="r-chk">Checked on</label><input id="r-chk" type="date" value="${esc(r.checked_on || "")}"></div></div>
+      <div class="field"><label for="r-srcl">Link to the official advertisement (optional)</label><input id="r-srcl" type="url" value="${esc(r.source_link || "")}" placeholder="https://"></div>
       <div class="field"><label class="check"><input id="r-pub" type="checkbox" ${r.published !== false ? "checked" : ""}>Show to students</label></div>
       <div id="rmsg"></div><div style="display:flex;gap:8px"><button class="btn primary" type="submit">${isNew ? "Add" : "Save"}</button><button class="btn" type="button" id="rc">Cancel</button></div></form>`;
+    if (!sylOK && $("#r-syl")) $("#r-syl").closest(".field").remove();
+    if (!cutOK && $("#r-cut")) $("#r-cut").closest(".field").remove();
+    if (!detailsOK) { $("#rf").querySelectorAll("#r-status,#r-elig,#r-sel,#r-time,#r-src,#r-chk,#r-srcl").forEach((el) => el.closest(".field").remove()); const h = [...$("#rf").querySelectorAll("h3")].find((x) => /Details students see/.test(x.textContent)); if (h) { h.nextElementSibling.textContent = "Eligibility, selection process and timeline are not switched on yet. Run the eligibility step in Supabase (SQL Editor) once."; } }
     $("#rc").onclick = recruitmentsPane;
     $("#rf").onsubmit = async (e) => {
       e.preventDefault();
@@ -344,7 +361,10 @@
       try {
         if (!$("#r-name").value.trim()) throw new Error("Please add a name.");
         if (link && !/^https?:\/\//i.test(link)) throw new Error("The link must start with https://");
+        const srcl = $("#r-srcl").value.trim();
+        if (srcl && !/^https?:\/\//i.test(srcl)) throw new Error("The advertisement link must start with https://");
         const row = { exam, name: $("#r-name").value.trim(), about: $("#r-about").value, official_link: link || null, published: $("#r-pub").checked };
+        if (detailsOK) Object.assign(row, { status_note: $("#r-status").value.trim(), eligibility: $("#r-elig").value, selection: $("#r-sel").value, timeline: $("#r-time").value, source_name: $("#r-src").value.trim(), source_link: srcl || null, checked_on: $("#r-chk").value || null }); if (sylOK) row.syllabus = $("#r-syl").value; if (cutOK) row.cutoff = $("#r-cut").value;
         if (isNew) row.sort = recs.filter((x) => x.exam === exam).length + 1; else { row.id = r.id; if (exam !== r.exam) row.sort = recs.filter((x) => x.exam === exam).length + 1; }
         await api.saveRecruitment(row); toast("Saved"); await refresh(); recruitmentsPane();
       } catch (err) { $("#rmsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
