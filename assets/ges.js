@@ -234,6 +234,9 @@
     },
     async deleteUpdate(id) { demoAdmin(); const db = demoDB(); db.updates = db.updates.filter((u) => u.id !== id); demoSave(db); },
     async multiRecOK() { return true; },
+    async recDetailsOK() { return true; },
+    async recSyllabusOK() { return true; },
+    async recCutoffOK() { return true; },
     async hasPackages() { return demoDB().items.some((i) => i.kind === "bundle" && i.published); },
     async packagesFor(id) { const db = demoDB(); const ids = db.bundle_items.filter((b) => b.item_id === id).map((b) => b.bundle_id); return db.items.filter((i) => ids.includes(i.id) && i.published); },
     async logVisit(v) { const db = demoDB(); db.visits = (db.visits || []).concat([Object.assign({ visited_at: new Date().toISOString() }, v)]).slice(-2000); demoSave(db); },
@@ -415,6 +418,9 @@
     },
     async saveUpdate(u) { const c = await sb(); const row = Object.assign({}, u); delete row.created_at; if (row.id) must(await c.from("updates").update(row).eq("id", row.id)); else { delete row.id; must(await c.from("updates").insert(row)); } },
     async deleteUpdate(id) { const c = await sb(); must(await c.from("updates").delete().eq("id", id)); },
+    async recSyllabusOK() { const c = await sb(); const { error } = await c.from("recruitments").select("syllabus").limit(1); return !error; },
+    async recCutoffOK() { const c = await sb(); const { error } = await c.from("recruitments").select("cutoff").limit(1); return !error; },
+    async recDetailsOK() { const c = await sb(); const { error } = await c.from("recruitments").select("eligibility").limit(1); return !error; },
     async multiRecOK() { const c = await sb(); const { error } = await c.from("items").select("recruitment_ids").limit(1); return !error; },
     async hasPackages() { const c = await sb(); const { data, error } = await c.from("items").select("id").eq("kind", "bundle").eq("published", true).limit(1); return !error && (data || []).length > 0; },
     async packagesFor(id) {
@@ -603,5 +609,8 @@
   function goLogin(next) { session.set("ges-next", next || location.pathname.split("/").pop() + location.hash); location.href = "login.html"; }
   function nextPage() { const n = session.get("ges-next"); session.del("ges-next"); return n && /^[a-z]+\.html/.test(n) ? n : "my.html"; }
 
-  window.GES = { api, LIVE, BRAND, KINDS, CATS, esc, $, $$, rupee, fmtDate, today, uid, store, layout, card, priceHTML, updateHTML, dialog, confirmBox, toast, itemHash, goLogin, nextPage, openPdf, stampPdf, DEFAULT_SITE };
+  // Readable page address for a recruitment, e.g. recruitment.html?r=ssb-lecturer (better for Google than #id)
+  const recSlug = (r) => String((r.exam || "") + " " + (r.name || "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const recUrl = (r) => "recruitment.html?r=" + encodeURIComponent(recSlug(r));
+  window.GES = { recSlug, recUrl, api, LIVE, BRAND, KINDS, CATS, esc, $, $$, rupee, fmtDate, today, uid, store, layout, card, priceHTML, updateHTML, dialog, confirmBox, toast, itemHash, goLogin, nextPage, openPdf, stampPdf, DEFAULT_SITE };
 })();
