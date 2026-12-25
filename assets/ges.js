@@ -9,6 +9,9 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // groups inside each subject on a recruitment page, in this order (key, heading)
+  const SUBJECT_PARTS = [["package", "Full subject package"], ["notes", "Theory notes (unit-wise)"], ["pyq_india", "All India PYQs"], ["pyq_odisha", "Odisha PYQs"], ["practice", "Practice sets"], ["mock", "Mock tests"], ["other", "More"]];
+  const partOf = (i) => i.subject_part && SUBJECT_PARTS.some(([k]) => k === i.subject_part) ? i.subject_part : ({ bundle: "package", notes: "notes", material: "notes", pyq: "pyq_india", mock: "mock" })[i.kind] || "other";
   const KINDS = { notes: "PDF Notes", pyq: "PYQs", material: "Study Material", mock: "Mock Test", bundle: "Package", link: "Link" };
   const CATS = { upcoming: "Upcoming recruitment", ongoing: "Ongoing recruitment", admit: "Admit card", result: "Result", news: "News" };
   const rupee = (n) => (Number(n) > 0 ? "₹" + Number(n).toLocaleString("en-IN") : "Free");
@@ -234,6 +237,7 @@
     },
     async deleteUpdate(id) { demoAdmin(); const db = demoDB(); db.updates = db.updates.filter((u) => u.id !== id); demoSave(db); },
     async multiRecOK() { return true; },
+    async subjectsOK() { return true; },
     async recDetailsOK() { return true; },
     async recSyllabusOK() { return true; },
     async recCutoffOK() { return true; },
@@ -422,6 +426,7 @@
     async recCutoffOK() { const c = await sb(); const { error } = await c.from("recruitments").select("cutoff").limit(1); return !error; },
     async recDetailsOK() { const c = await sb(); const { error } = await c.from("recruitments").select("eligibility").limit(1); return !error; },
     async multiRecOK() { const c = await sb(); const { error } = await c.from("items").select("recruitment_ids").limit(1); return !error; },
+    async subjectsOK() { const c = await sb(); const a = await c.from("items").select("subject,subject_part").limit(1); if (a.error) return false; const b = await c.from("recruitments").select("subjects").limit(1); return !b.error; },
     async hasPackages() { const c = await sb(); const { data, error } = await c.from("items").select("id").eq("kind", "bundle").eq("published", true).limit(1); return !error && (data || []).length > 0; },
     async packagesFor(id) {
       const c = await sb(); const ids = must(await c.from("bundle_items").select("bundle_id").eq("item_id", id)).map((r) => r.bundle_id);
@@ -612,5 +617,5 @@
   // Readable page address for a recruitment, e.g. recruitment.html?r=ssb-lecturer (better for Google than #id)
   const recSlug = (r) => String((r.exam || "") + " " + (r.name || "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const recUrl = (r) => "recruitment.html?r=" + encodeURIComponent(recSlug(r));
-  window.GES = { recSlug, recUrl, api, LIVE, BRAND, KINDS, CATS, esc, $, $$, rupee, fmtDate, today, uid, store, layout, card, priceHTML, updateHTML, dialog, confirmBox, toast, itemHash, goLogin, nextPage, openPdf, stampPdf, DEFAULT_SITE };
+  window.GES = { SUBJECT_PARTS, partOf, recSlug, recUrl, api, LIVE, BRAND, KINDS, CATS, esc, $, $$, rupee, fmtDate, today, uid, store, layout, card, priceHTML, updateHTML, dialog, confirmBox, toast, itemHash, goLogin, nextPage, openPdf, stampPdf, DEFAULT_SITE };
 })();
