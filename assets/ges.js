@@ -547,8 +547,8 @@
     const has = access && access.has(item.id);
     const free = Number(item.price) <= 0;
     const label = has ? "Open" : free ? (item.kind === "mock" ? "Start free test" : "Open free") : "View & buy";
-    return `<article class="card">
-      <div class="tags"><span class="tag">${esc(KINDS[item.kind] || item.kind)}</span>${item.badge ? `<span class="tag gold">${esc(item.badge)}</span>` : ""}${has ? `<span class="tag ok">Unlocked</span>` : ""}${!item.published ? `<span class="tag bad">Hidden</span>` : ""}</div>
+    return `<article class="card k-${esc(item.kind || "")}">
+      <div class="tags"><span class="tag kind">${esc(KINDS[item.kind] || item.kind)}</span>${item.badge ? `<span class="tag gold">${esc(item.badge)}</span>` : ""}${has ? `<span class="tag ok">Unlocked</span>` : ""}${!item.published ? `<span class="tag bad">Hidden</span>` : ""}</div>
       <h3><a href="item.html#${esc(item.id)}">${esc(item.title)}</a></h3>
       ${item.description ? `<p>${esc(item.description)}</p>` : ""}
       <div class="tags">${(item.exams || []).map((e) => `<span class="tag" style="background:transparent;border:1px solid var(--line);color:var(--muted)">${esc(e)}</span>`).join("")}</div>
@@ -557,7 +557,7 @@
   function updateHTML(u, full) {
     const closed = u.last_date && u.last_date < today();
     const cls = { upcoming: "gold", ongoing: "ok", admit: "", result: "", news: "" }[u.category] || "";
-    return `<article class="${full ? "upd-full" : "upd"}">
+    return `<article class="${full ? "upd-full" : "upd"} c-${esc(u.category || "news")}">
       <div class="tags"><span class="tag ${cls}">${esc(CATS[u.category] || "News")}</span>${u.pinned ? `<span class="tag gold">Important</span>` : ""}${u.last_date ? `<span class="tag ${closed ? "bad" : ""}">${closed ? "Closed" : "Last date " + esc(fmtDate(u.last_date))}</span>` : ""}${!u.published ? `<span class="tag bad">Hidden</span>` : ""}</div>
       <h3>${esc(u.title)}</h3>
       <div class="meta">Posted ${esc(fmtDate(u.post_date))}</div>
