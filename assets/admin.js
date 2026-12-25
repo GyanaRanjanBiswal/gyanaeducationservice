@@ -3,7 +3,7 @@
   const { api, esc, KINDS, CATS, rupee, fmtDate, today, dialog, confirmBox, toast } = GES;
   const $ = (s, el = document) => el.querySelector(s);
   const main = $("#main");
-  let site, sections = [], items = [], recs = [], recsOK = false, multiOK = false, detailsOK = false, sylOK = false, cutOK = false, tab = (location.hash || "#items").slice(1);
+  let site, sections = [], items = [], recs = [], recsOK = false, multiOK = false, detailsOK = false, sylOK = false, cutOK = false, subjOK = false, tab = (location.hash || "#items").slice(1);
 
   const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["visitors", "Visitors"], ["settings", "Site settings"]];
   function shell(inner) {
@@ -19,6 +19,15 @@
     detailsOK = recsOK && (api.recDetailsOK ? await api.recDetailsOK().catch(() => false) : false);
     sylOK = detailsOK && (api.recSyllabusOK ? await api.recSyllabusOK().catch(() => false) : false);
     cutOK = detailsOK && (api.recCutoffOK ? await api.recCutoffOK().catch(() => false) : false);
+    subjOK = recsOK && (api.subjectsOK ? await api.subjectsOK().catch(() => false) : false);
+  }
+  const subjList = (r) => String((r && r.subjects) || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  function subjectFields(item) {
+    const all = [...new Set(recs.flatMap(subjList))];
+    if (item.subject && !all.some((x) => x.toLowerCase() === String(item.subject).toLowerCase())) all.push(item.subject);
+    const part = item.subject_part || (GES.partOf ? GES.partOf(item) : "");
+    return `<div class="row2"><div class="field"><label for="i-subj">Subject (optional)</label><select id="i-subj"><option value="">None (for all subjects)</option>${all.map((x) => `<option value="${esc(x)}" ${String(item.subject || "").toLowerCase() === x.toLowerCase() ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><small class="muted">Shows this item in that subject's section on the recruitment pages you ticked. Add subjects in the Recruitments tab.</small></div>
+      <div class="field"><label for="i-part">Shows under (inside the subject)</label><select id="i-part"${item.subject_part ? ' data-touched="1"' : ""}>${(GES.SUBJECT_PARTS || []).map(([k, t]) => `<option value="${k}" ${k === part ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>`;
   }
   const recIds = (i) => [...new Set([].concat(i.recruitment_ids || [], i.recruitment_id ? [i.recruitment_id] : []))];
   function recChecks(current) {
@@ -164,6 +173,7 @@
       <div class="field"><span style="font-weight:600;font-size:14px">Exams</span><div class="exam-picks">${(site.exams || []).map((e) => `<label class="check"><input type="checkbox" name="exam" value="${esc(e)}" ${(item.exams || []).includes(e) ? "checked" : ""}>${esc(e)}</label>`).join("")}</div></div>
       ${recsOK && multiOK ? `<div class="field"><span style="font-weight:600;font-size:14px">Show on these recruitment pages (tick one or more, optional)</span>${recChecks(recIds(item))}<small class="muted">For a common paper like GK or General English, tick every recruitment it suits. You upload it once.</small></div>`
         : recsOK ? `<div class="field"><label for="i-rec">Recruitment (optional)</label>${recSelect("i-rec", item.recruitment_id)}<small class="muted">Shows this item on that recruitment's page, e.g. OAVS · PGT. Add recruitments in the Recruitments tab.</small></div>` : ""}
+      ${subjOK ? subjectFields(item) : ""}
       <div class="row2">
         <div class="field"><label for="i-price">Price in ₹ (0 = free)</label><input id="i-price" type="number" min="0" step="1" inputmode="numeric" value="${Number(item.price) || 0}"></div>
         <div class="field"><label for="i-mrp">Cut price in ₹ (optional, shown struck out)</label><input id="i-mrp" type="number" min="0" step="1" inputmode="numeric" value="${item.mrp || ""}"></div>
@@ -214,7 +224,8 @@
     if ($("#inc-q")) { $("#inc-q").oninput = (e) => filt(e.target.value, $("#inc-box"), "label"); $("#inc-box").onchange = incN; incN(); }
     if ($("#rec-q")) $("#rec-q").oninput = (e) => { filt(e.target.value, $("#rec-box"), "label"); $("#rec-box").querySelectorAll(".rec-grp").forEach((g) => { g.style.display = [...g.querySelectorAll("label")].some((l) => l.style.display !== "none") ? "" : "none"; }); };
     const showKind = () => { const k = $("#i-kind").value; f.querySelectorAll(".kind-pdf").forEach((el) => el.classList.toggle("hide", !["notes", "pyq", "material"].includes(k))); f.querySelector(".kind-mock").classList.toggle("hide", k !== "mock"); f.querySelector(".kind-link").classList.toggle("hide", k !== "link"); f.querySelector(".kind-bundle").classList.toggle("hide", k !== "bundle"); };
-    showKind(); $("#i-kind").onchange = showKind;
+    showKind(); $("#i-kind").onchange = () => { showKind(); const pt = $("#i-part"); if (pt && !pt.dataset.touched && GES.partOf) pt.value = GES.partOf({ kind: $("#i-kind").value }); };
+    if ($("#i-part")) $("#i-part").onchange = (e) => { e.target.dataset.touched = "1"; };
     $("#cancel").onclick = () => itemsPane();
     $("#tpl").onclick = () => downloadText("GES-mock-test-template.csv", CSV_TEMPLATE, "text/csv;charset=utf-8");
     $("#i-file").onchange = (e) => { newFile = e.target.files[0] || null; if (newFile) $("#pdf-now").textContent = "New file: " + newFile.name + " (" + Math.round(newFile.size / 1024) + " KB)"; };
@@ -250,6 +261,7 @@
           const rec = recs.find((r) => r.id === row.recruitment_id);
           if (rec && !row.exams.includes(rec.exam)) row.exams.push(rec.exam);
         }
+        if (subjOK) { row.subject = $("#i-subj").value || null; row.subject_part = $("#i-part").value || null; }
         if (!row.title) throw new Error("Please add a title.");
         if (kind === "link" && row.external_url && !/^https?:\/\//i.test(row.external_url)) throw new Error("The link must start with https://");
         if (newFile) {
@@ -340,6 +352,7 @@
       <div class="field"><label for="r-link">Official link (optional)</label><input id="r-link" type="url" value="${esc(r.official_link || "")}" placeholder="https://"></div>
       <h3 style="font-size:17px;margin:18px 0 4px">Details students see on this recruitment's page</h3>
       <p class="muted small" style="margin:0 0 8px">All optional. Start a line with # for a small heading, with - for a bullet point, or write a table with | between columns (first row is the heading), e.g. | Subject | B.Ed required |</p>
+      <div class="field"><label for="r-subj">Subjects on this page (optional, one per line)</label><textarea id="r-subj" maxlength="2000" style="min-height:90px" placeholder="Botany&#10;Chemistry&#10;Physics">${esc(r.subjects || "")}</textarea><small class="muted">Each subject gets its own section with theory notes, PYQs, practice sets, mock tests and its package. Then pick the subject when you add an item.</small></div>
       <div class="field"><label for="r-status">Current status (shows in a box at the top)</label><textarea id="r-status" maxlength="1500" style="min-height:70px" placeholder="e.g. Court case going on. Next hearing: 5 January 2027.">${esc(r.status_note || "")}</textarea></div>
       <div class="field"><label for="r-elig">Eligibility</label><textarea id="r-elig" maxlength="8000" style="min-height:160px" placeholder="# Who can apply&#10;- Master's degree with 50% marks&#10;# Age&#10;- 21 to 38 years">${esc(r.eligibility || "")}</textarea></div>
       <div class="field"><label for="r-sel">Selection process</label><textarea id="r-sel" maxlength="8000" style="min-height:140px" placeholder="- Written test: 100 questions, 150 marks">${esc(r.selection || "")}</textarea></div>
@@ -353,6 +366,7 @@
       <div id="rmsg"></div><div style="display:flex;gap:8px"><button class="btn primary" type="submit">${isNew ? "Add" : "Save"}</button><button class="btn" type="button" id="rc">Cancel</button></div></form>`;
     if (!sylOK && $("#r-syl")) $("#r-syl").closest(".field").remove();
     if (!cutOK && $("#r-cut")) $("#r-cut").closest(".field").remove();
+    if (!subjOK && $("#r-subj")) $("#r-subj").closest(".field").remove();
     if (!detailsOK) { $("#rf").querySelectorAll("#r-status,#r-elig,#r-sel,#r-time,#r-src,#r-chk,#r-srcl").forEach((el) => el.closest(".field").remove()); const h = [...$("#rf").querySelectorAll("h3")].find((x) => /Details students see/.test(x.textContent)); if (h) { h.nextElementSibling.textContent = "Eligibility, selection process and timeline are not switched on yet. Run the eligibility step in Supabase (SQL Editor) once."; } }
     $("#rc").onclick = recruitmentsPane;
     $("#rf").onsubmit = async (e) => {
@@ -364,7 +378,7 @@
         const srcl = $("#r-srcl").value.trim();
         if (srcl && !/^https?:\/\//i.test(srcl)) throw new Error("The advertisement link must start with https://");
         const row = { exam, name: $("#r-name").value.trim(), about: $("#r-about").value, official_link: link || null, published: $("#r-pub").checked };
-        if (detailsOK) Object.assign(row, { status_note: $("#r-status").value.trim(), eligibility: $("#r-elig").value, selection: $("#r-sel").value, timeline: $("#r-time").value, source_name: $("#r-src").value.trim(), source_link: srcl || null, checked_on: $("#r-chk").value || null }); if (sylOK) row.syllabus = $("#r-syl").value; if (cutOK) row.cutoff = $("#r-cut").value;
+        if (detailsOK) Object.assign(row, { status_note: $("#r-status").value.trim(), eligibility: $("#r-elig").value, selection: $("#r-sel").value, timeline: $("#r-time").value, source_name: $("#r-src").value.trim(), source_link: srcl || null, checked_on: $("#r-chk").value || null }); if (sylOK) row.syllabus = $("#r-syl").value; if (cutOK) row.cutoff = $("#r-cut").value; if (subjOK) row.subjects = $("#r-subj").value.split(/\r?\n/).map((x) => x.trim()).filter(Boolean).join("\n");
         if (isNew) row.sort = recs.filter((x) => x.exam === exam).length + 1; else { row.id = r.id; if (exam !== r.exam) row.sort = recs.filter((x) => x.exam === exam).length + 1; }
         await api.saveRecruitment(row); toast("Saved"); await refresh(); recruitmentsPane();
       } catch (err) { $("#rmsg").innerHTML = `<div class="msg bad">${esc(err.message)}</div>`; }
