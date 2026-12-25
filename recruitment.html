@@ -39,6 +39,10 @@
 :root[data-theme="dark"] .tbl thead th{color:#9cc0ff}
 .tbl tbody th{font-weight:700;white-space:nowrap}
 .tbl tbody tr:last-child th,.tbl tbody tr:last-child td{border-bottom:0}
+.subj-sec{border-top:2px solid var(--gold);margin-top:22px;padding-top:2px}
+.subj-h{font-size:16px;margin:14px 0 8px;color:var(--navy-2)}
+:root[data-theme="dark"] .subj-h{color:#9cc0ff}
+.jump.subj b{font-weight:700;color:var(--muted)}
 .tbl td.yes{color:var(--ok);font-weight:700}
 </style>
 </head>
@@ -49,6 +53,7 @@
 <script src="config.js"></script>
 <script src="assets/ges.js"></script>
 <script src="assets/exams.js"></script>
+<script src="assets/courses.js"></script>
 <script>
 {
   const { api, esc, card, updateHTML } = GES;
@@ -93,10 +98,14 @@
       if (slug) r = (await api.listRecruitments(false).catch(() => [])).find((x) => GES.recSlug(x) === slug || x.id === slug) || null;
       if (!r && id) r = await api.getRecruitment(id);
       if (!r) { main.innerHTML = '<div class="empty"><h2>This recruitment is not available</h2><p><a href="index.html#library">Go back to the library</a></p></div>'; return; }
+      const grp = (window.GES_COURSES || {})[r.exam];   // a college or school page, e.g. UG Degree > B.Com Semester 1
+      const crs = grp ? ((grp.courses || []).find((c) => { const n = String(r.name).toLowerCase(), k = c.toLowerCase(); return n === k || n.startsWith(k + " "); }) || "") : "";
+      const full = grp ? String(grp.page || "{name}").replace("{name}", r.name) : r.exam + " " + r.name;
       const hasInfo = ["eligibility", "selection", "syllabus", "cutoff", "status_note", "timeline"].some((k) => String(r[k] || "").trim());
-      document.title = r.exam + " " + r.name + (hasInfo ? " Recruitment: Eligibility, Selection Process" + (String(r.syllabus || "").trim() ? ", Syllabus" : "") + (String(r.cutoff || "").trim() ? ", Cut-off" : "") + (String(r.status_note || "").trim() ? " and Status" : "") : "") + " · Gyana Education Service";
+      if (grp) document.title = full + " Notes, PYQs and Practice MCQs" + (grp.tag ? " (" + grp.tag + ")" : "") + (String(r.syllabus || "").trim() ? ", Syllabus" : "") + (String(r.selection || "").trim() ? ", Exam Pattern" : "") + " · Gyana Education Service";
+      else document.title = r.exam + " " + r.name + (hasInfo ? " Recruitment: Eligibility, Selection Process" + (String(r.syllabus || "").trim() ? ", Syllabus" : "") + (String(r.cutoff || "").trim() ? ", Cut-off" : "") + (String(r.status_note || "").trim() ? " and Status" : "") : "") + " · Gyana Education Service";
       const plain = (t) => String(t || "").replace(/^[#\-•*\s]+/gm, "").replace(/\s+/g, " ").trim();
-      const desc = (plain(r.status_note) + " " + plain(r.about) + " " + plain(r.eligibility)).trim().slice(0, 155) || (r.exam + " " + r.name + " mock tests, PYQs, notes and updates from Gyana Education Service.");
+      const desc = (plain(r.status_note) + " " + plain(r.about) + " " + plain(r.eligibility)).trim().slice(0, 155) || (grp ? full + " notes, PYQs and practice MCQs" + (grp.tag ? " (" + grp.tag + ")" : "") + " from Gyana Education Service." : r.exam + " " + r.name + " mock tests, PYQs, notes and updates from Gyana Education Service.");
       let md = document.querySelector('meta[name="description"]'); if (!md) { md = document.createElement("meta"); md.name = "description"; document.head.appendChild(md); } md.content = desc;
       let cn = document.querySelector('link[rel="canonical"]'); if (!cn) { cn = document.createElement("link"); cn.rel = "canonical"; document.head.appendChild(cn); } cn.href = new URL(GES.recUrl(r), location.href).href;
       if (!slug && history.replaceState) history.replaceState(null, "", GES.recUrl(r));
@@ -107,35 +116,43 @@
       const news = ups.filter((u) => u.recruitment_id === r.id);
       const info = (window.GES_EXAMS || {})[r.exam] || {};
       const link = r.official_link || info.site || "";
-      const parts = PARTS.map(([h, kinds], n) => ({ h, key: "p" + n, list: mine.filter((i) => kinds.includes(i.kind)) })).filter((p) => p.list.length);
-      const others = recs.filter((x) => x.exam === r.exam && x.id !== r.id);
+      const PT = grp ? [["Notes", ["notes", "material"]], ["PYQs", ["pyq"]], ["Practice MCQs and mock tests", ["mock"]], ["Packages", ["bundle"]], ["Links", ["link"]]] : PARTS;
+      // subject sections (e.g. Lab Assistant: Botany, Chemistry...), each with its own groups
+      const subs = String(r.subjects || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      const subOf = (i) => subs.find((x) => x.toLowerCase() === String(i.subject || "").trim().toLowerCase()) || "";
+      const subParts = subs.map((x, n) => ({ h: x, key: "s" + n, groups: (GES.SUBJECT_PARTS || []).map(([k, t]) => ({ t, list: mine.filter((i) => subOf(i) === x && GES.partOf(i) === k) })).filter((g) => g.list.length) }));
+      const general = subs.length ? mine.filter((i) => !subOf(i)) : mine;
+      const parts = PT.map(([h, kinds], n) => ({ h: (subs.length ? "For all subjects: " : "") + h, key: "p" + n, list: general.filter((i) => kinds.includes(i.kind)) })).filter((p) => p.list.length);
+      const others = recs.filter((x) => x.exam === r.exam && x.id !== r.id && (!grp || !crs || String(x.name).toLowerCase().startsWith(crs.toLowerCase() + " ")));
       const fmtD = (d) => { try { return new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return d; } };
       const okLink = (u) => u && /^https?:\/\//i.test(u);
       const info2 = [];
-      if (String(r.timeline || "").trim()) info2.push({ h: "About this recruitment", key: "tl", html: '<div class="panel">' + timeline(r.timeline) + "</div>" });
-      if (String(r.eligibility || "").trim()) info2.push({ h: "Eligibility criteria", key: "elig", html: '<div class="panel rich">' + rich(r.eligibility) + "</div>" });
-      if (String(r.selection || "").trim()) info2.push({ h: "Selection process", key: "sel", html: '<div class="panel rich">' + rich(r.selection) + "</div>" });
+      if (String(r.timeline || "").trim()) info2.push({ h: grp ? "Timeline" : "About this recruitment", key: "tl", html: '<div class="panel">' + timeline(r.timeline) + "</div>" });
+      if (String(r.eligibility || "").trim()) info2.push({ h: grp ? "Admission and eligibility" : "Eligibility criteria", key: "elig", html: '<div class="panel rich">' + rich(r.eligibility) + "</div>" });
+      if (String(r.selection || "").trim()) info2.push({ h: grp ? "Exam pattern" : "Selection process", key: "sel", html: '<div class="panel rich">' + rich(r.selection) + "</div>" });
       if (String(r.syllabus || "").trim()) info2.push({ h: "Syllabus", key: "syl", html: '<div class="panel rich">' + rich(r.syllabus) + "</div>" });
       if (String(r.cutoff || "").trim()) info2.push({ h: "Cut-off marks", key: "cut", html: '<div class="panel rich">' + rich(r.cutoff) + "</div>" });
       const srcLine = info2.length && (r.source_name || r.source_link || r.checked_on) ? '<p class="src">Source: ' + (okLink(r.source_link) ? '<a href="' + esc(r.source_link) + '" target="_blank" rel="noopener">' + esc(r.source_name || "Official advertisement") + "</a>" : esc(r.source_name || "Official advertisement")) + (r.checked_on ? " · checked on " + esc(fmtD(r.checked_on)) : "") + ". Please confirm with the official advertisement before you apply.</p>" : "";
       main.innerHTML =
         '<p><a href="index.html#library">← Back to the library</a></p>' +
-        '<section class="panel rec-head"><div class="tags"><span class="tag">' + esc(r.exam) + "</span></div>" +
-        "<h1>" + esc(r.exam + " " + r.name) + "</h1>" +
-        (info.name ? '<p class="muted" style="margin:0">' + esc(info.name) + "</p>" : "") +
+        '<section class="panel rec-head"><div class="tags"><span class="tag">' + esc(r.exam) + "</span>" + (crs ? '<span class="tag">' + esc(crs) + "</span>" : "") + "</div>" +
+        "<h1>" + esc(full) + "</h1>" +
+        ((grp ? grp.name : info.name) ? '<p class="muted" style="margin:0">' + esc(grp ? grp.name : info.name) + "</p>" : "") +
         (r.about ? '<p class="about">' + esc(r.about) + "</p>" : "") +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">' + (link ? '<a class="btn sm" href="' + esc(link) + '" target="_blank" rel="noopener">Official website</a>' : "") +
         '<a class="btn sm" href="https://wa.me/' + esc(site.whatsapp) + '">Ask on WhatsApp</a></div>' +
         (String(r.status_note || "").trim() ? '<div class="status-box"><b>Current status</b>' + esc(r.status_note).replace(/\n/g, "<br>") + "</div>" : "") +
+        (subs.length ? '<nav class="jump subj" aria-label="Subjects"><b class="small" style="width:100%">Choose your subject</b>' + subParts.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + "</nav>" : "") +
         ((news.length ? 1 : 0) + parts.length + info2.length > 1 ? '<nav class="jump" aria-label="Sections">' + info2.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + (news.length ? '<a href="#" data-go="upd">Updates</a>' : "") + parts.map((p) => '<a href="#" data-go="' + p.key + '">' + esc(p.h) + "</a>").join("") + "</nav>" : "") +
         "</section>" +
         info2.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + "</h2></div>" + p.html).join("") + srcLine +
         (news.length ? '<div class="sec-title" id="upd"><h2>Updates</h2></div><div class="panel">' + news.map((u) => updateHTML(u, false)).join("") + "</div>" : "") +
+        subParts.map((p) => '<section class="subj-sec" id="' + p.key + '"><div class="sec-title"><h2>' + esc(p.h) + '</h2>' + (p.groups.length ? "" : '<span class="muted small">Coming soon</span>') + "</div>" +
+          p.groups.map((g) => '<h3 class="subj-h">' + esc(g.t) + '</h3><div class="grid">' + g.list.map((i) => card(i, access)).join("") + "</div>").join("") + "</section>").join("") +
         parts.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + '</h2><span class="muted small">' + p.list.length + " item" + (p.list.length > 1 ? "s" : "") + '</span></div><div class="grid">' + p.list.map((i) => card(i, access)).join("") + "</div>").join("") +
-        (!news.length && !parts.length ? '<div class="empty" style="margin-top:18px">Mock tests, PYQs and notes for ' + esc(r.exam + " " + r.name) + " will be added here soon. WhatsApp us on " + esc(site.phone) + " to ask what's coming.</div>" : "") +
-        (others.length ? '<div class="sec-title"><h2>More ' + esc(r.exam) + ' recruitments</h2></div><div class="others">' + others.map((x) => '<a class="btn sm" href="' + esc(GES.recUrl(x)) + '">' + esc(x.name) + "</a>").join("") + "</div>" : "");
-      const jump = main.querySelector(".jump");
-      if (jump) jump.onclick = (e) => { const a = e.target.closest("[data-go]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: "smooth" }); };
+        (!news.length && !parts.length && !subs.length ? '<div class="empty" style="margin-top:18px">' + (grp ? "<b>Coming soon.</b> Notes, PYQs and practice MCQs for " : "Mock tests, PYQs and notes for ") + esc(full) + " will be added here soon. WhatsApp us on " + esc(site.phone) + " to ask what's coming.</div>" : "") +
+        (others.length ? '<div class="sec-title"><h2>' + (grp ? "Other " + esc(crs || r.exam) + (/year/i.test(r.name) ? " years" : " semesters") : "More " + esc(r.exam) + " recruitments") + '</h2></div><div class="others">' + others.map((x) => '<a class="btn sm" href="' + esc(GES.recUrl(x)) + '">' + esc(x.name) + "</a>").join("") + "</div>" : "");
+      main.querySelectorAll(".jump").forEach((jump) => jump.onclick = (e) => { const a = e.target.closest("[data-go]"); if (!a) return; e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: "smooth" }); });
       window.scrollTo(0, 0);
     } catch (e) { main.innerHTML = '<div class="msg bad">This page could not load: ' + esc(e.message) + "</div>"; }
   }
