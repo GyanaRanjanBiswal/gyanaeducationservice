@@ -133,6 +133,7 @@
       if (String(r.syllabus || "").trim()) info2.push({ h: "Syllabus", key: "syl", html: '<div class="panel rich">' + rich(r.syllabus) + "</div>" });
       if (String(r.cutoff || "").trim()) info2.push({ h: "Cut-off marks", key: "cut", html: '<div class="panel rich">' + rich(r.cutoff) + "</div>" });
       const srcLine = info2.length && (r.source_name || r.source_link || r.checked_on) ? '<p class="src">Source: ' + (okLink(r.source_link) ? '<a href="' + esc(r.source_link) + '" target="_blank" rel="noopener">' + esc(r.source_name || "Official advertisement") + "</a>" : esc(r.source_name || "Official advertisement")) + (r.checked_on ? " · checked on " + esc(fmtD(r.checked_on)) : "") + ". Please confirm with the official advertisement before you apply.</p>" : "";
+      main.dataset.exam = GES.recSlug({ exam: r.exam, name: "" });
       main.innerHTML =
         '<p><a href="index.html#library">← Back to the library</a></p>' +
         '<section class="panel rec-head"><div class="tags"><span class="tag">' + esc(r.exam) + "</span>" + (crs ? '<span class="tag">' + esc(crs) + "</span>" : "") + "</div>" +
@@ -147,7 +148,7 @@
         "</section>" +
         info2.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + "</h2></div>" + p.html).join("") + srcLine +
         (news.length ? '<div class="sec-title" id="upd"><h2>Updates</h2></div><div class="panel">' + news.map((u) => updateHTML(u, false)).join("") + "</div>" : "") +
-        subParts.map((p) => '<section class="subj-sec" id="' + p.key + '"><div class="sec-title"><h2>' + esc(p.h) + '</h2>' + (p.groups.length ? "" : '<span class="muted small">Coming soon</span>') + "</div>" +
+        subParts.map((p, n) => '<section class="subj-sec" style="--sc:' + ["#2e6bd6", "#1f8a4c", "#c2571a", "#7a4fd0", "#0f8f8a", "#b8326a", "#8a6208", "#3f51b5", "#00838f", "#6d4c41", "#ad1457"][n % 11] + '" id="' + p.key + '"><div class="sec-title"><h2>' + esc(p.h) + '</h2>' + (p.groups.length ? "" : '<span class="muted small">Coming soon</span>') + "</div>" +
           p.groups.map((g) => '<h3 class="subj-h">' + esc(g.t) + '</h3><div class="grid">' + g.list.map((i) => card(i, access)).join("") + "</div>").join("") + "</section>").join("") +
         parts.map((p) => '<div class="sec-title" id="' + p.key + '"><h2>' + esc(p.h) + '</h2><span class="muted small">' + p.list.length + " item" + (p.list.length > 1 ? "s" : "") + '</span></div><div class="grid">' + p.list.map((i) => card(i, access)).join("") + "</div>").join("") +
         (!news.length && !parts.length && !subs.length ? '<div class="empty" style="margin-top:18px">' + (grp ? "<b>Coming soon.</b> Notes, PYQs and practice MCQs for " : "Mock tests, PYQs and notes for ") + esc(full) + " will be added here soon. WhatsApp us on " + esc(site.phone) + " to ask what's coming.</div>" : "") +
