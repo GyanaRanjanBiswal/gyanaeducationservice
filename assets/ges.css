@@ -130,3 +130,69 @@ th{font-size:13px;color:var(--muted);font-weight:600}
 .adm-row .t small{display:block;font-weight:400;color:var(--muted)}
 .drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center}
 .exam-picks{display:flex;flex-wrap:wrap;gap:6px 16px}
+
+/* ===== Colour for inner pages (Dec 26) ===== */
+/* soft blue wash at the top of every inner page */
+body:has(main.wrap.page){background:linear-gradient(180deg,#dbe6fa 0,#eaf0fb 260px,var(--bg) 620px) no-repeat,var(--bg)}
+:root[data-theme="dark"] body:has(main.wrap.page){background:linear-gradient(180deg,#13254a 0,var(--bg) 520px) no-repeat,var(--bg)}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) body:has(main.wrap.page){background:linear-gradient(180deg,#13254a 0,var(--bg) 520px) no-repeat,var(--bg)} }
+
+/* section headings with a gold bar */
+main.wrap.page .sec-title h2{padding-left:12px;border-left:5px solid var(--acc,var(--gold));color:var(--navy)}
+:root[data-theme="dark"] main.wrap.page .sec-title h2{color:#dbe6ff}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) main.wrap.page .sec-title h2{color:#dbe6ff} }
+main.wrap.page > h1:first-child{color:var(--navy);padding-bottom:6px;border-bottom:4px solid var(--gold);display:inline-block}
+:root[data-theme="dark"] main.wrap.page > h1:first-child{color:#dbe6ff}
+
+/* each exam gets its own colour (used on its recruitment pages) */
+[data-exam]{--acc:var(--gold)}
+[data-exam="opsc"]{--hd:#123c8c;--acc:#3d7be0}
+[data-exam="ossc"]{--hd:#0b5d66;--acc:#18a3a8}
+[data-exam="osssc"]{--hd:#3f2a8c;--acc:#8a6be0}
+[data-exam="ssb"]{--hd:#14593a;--acc:#2fae6a}
+[data-exam="oavs"]{--hd:#8a3410;--acc:#e8823c}
+[data-exam="oscsc"]{--hd:#7a1f3c;--acc:#d9577f}
+[data-exam="ugc-net"]{--hd:#56237d;--acc:#b07ae0}
+[data-exam="ug-degree"]{--hd:#0d5872;--acc:#2aa6c9}
+[data-exam="2-chse"]{--hd:#86321f;--acc:#e0704f}
+
+/* recruitment page header: coloured band like the home page */
+.rec-head{background:linear-gradient(135deg,var(--hd,var(--navy)) 0%,var(--navy-deep) 100%)!important;color:#fff;border:0!important;border-left:6px solid var(--acc,var(--gold))!important}
+.rec-head h1,.rec-head .about{color:#fff}
+.rec-head .muted{color:#c9d5ee!important}
+.rec-head .tag{background:#ffffff22;color:#fff}
+.rec-head .btn{background:#ffffff14;border-color:#ffffff55;color:#fff}
+.rec-head .btn:hover{background:#ffffff26;border-color:#fff}
+.rec-head .status-box{background:#fff8e6;color:#13203a;border-color:var(--gold)}
+.rec-head .status-box b{color:#8a6208!important}
+.rec-head .jump a{background:#ffffff14;border-color:#ffffff40;color:#fff}
+.rec-head .jump a:hover{background:#ffffff30;border-color:#fff}
+.rec-head .jump.subj b{color:#e0ad3a!important}
+.rec-head .about a{color:#ffe2a0}
+main.wrap.page .panel.rich,main.wrap.page .rich.panel{border-left:4px solid var(--acc,var(--navy-2))}
+
+/* subject sections: each subject has its own colour (set by the page as --sc) */
+.subj-sec{border-top:0!important;margin-top:26px!important;padding:2px 16px 16px!important;border-radius:var(--r);background:color-mix(in srgb,var(--sc,#3d7be0) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--sc,#3d7be0) 30%,var(--line))!important}
+.subj-sec .sec-title h2{border-left-color:var(--sc,var(--gold))!important}
+.subj-h{display:inline-block;color:#fff!important;background:var(--sc,var(--navy-2));padding:3px 12px;border-radius:999px;font:700 14.5px var(--body)!important}
+
+/* cards: a coloured strip by type */
+.card{border-top:4px solid var(--kc,var(--line))}
+.card.k-notes{--kc:#2e6bd6}.card.k-material{--kc:#0f8f8a}.card.k-pyq{--kc:#7a4fd0}.card.k-mock{--kc:#1f8a4c}.card.k-bundle{--kc:#C9941A}.card.k-link{--kc:#6b7a99}
+.card .tag.kind{background:color-mix(in srgb,var(--kc,#2e6bd6) 14%,var(--surface));color:color-mix(in srgb,var(--kc,#2e6bd6) 80%,var(--fg))}
+
+/* item page: coloured title box */
+.item-head > div:first-child{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-deep) 100%);color:#e7ecf5;padding:20px;border-radius:var(--r);border-left:6px solid var(--gold)}
+.item-head > div:first-child h1{color:#fff}
+.item-head > div:first-child .muted{color:#c9d5ee}
+.item-head > div:first-child .tag{background:#ffffff22;color:#fff}
+.item-head > aside.panel{border-top:4px solid var(--gold)}
+
+/* recruitment updates: coloured strip by type */
+.upd-full{border-left:5px solid var(--uc,var(--navy-2))}
+.upd-full.c-upcoming{--uc:#C9941A}.upd-full.c-ongoing{--uc:#1f8a4c}.upd-full.c-admit{--uc:#2e6bd6}.upd-full.c-result{--uc:#7a4fd0}.upd-full.c-news{--uc:#0f8f8a}
+
+/* login, my library and policy pages */
+main.wrap.page > .panel:first-child{border-top:4px solid var(--gold)}
+.policy h2{color:var(--navy);border-left:4px solid var(--gold);padding-left:10px}
+:root[data-theme="dark"] .policy h2{color:#dbe6ff}
