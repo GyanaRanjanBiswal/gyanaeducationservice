@@ -187,7 +187,7 @@
 <script>
 {
   const { api, esc, card, updateHTML, KINDS } = GES;
-  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "", kindVals = [];
+  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "", kindVals = []; const openSecs = new Set();
   const lib = document.getElementById("lib");
   function drawRec() {
     const box = document.getElementById("rec-box");
@@ -213,7 +213,15 @@
     const groups = sections.map((s) => ({ s, list: list.filter((i) => i.section_id === s.id) })).filter((g) => g.list.length);
     const loose = list.filter((i) => !sections.some((s) => s.id === i.section_id));
     if (loose.length) groups.push({ s: { name: "More" }, list: loose });
-    lib.innerHTML = groups.map((g) => '<div class="sec-title"><h2>' + esc(g.s.name) + '</h2><span class="muted small">' + g.list.length + ' item' + (g.list.length > 1 ? "s" : "") + '</span></div><div class="grid">' + g.list.map((i) => card(i, access)).join("") + "</div>").join("");
+    // home page: newest 6 per section, "See all" opens the rest (searching shows everything)
+    const LIMIT = 6, newest = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+    lib.innerHTML = groups.map((g, n) => {
+      const all = words.length || openSecs.has(g.s.name) || g.list.length <= LIMIT;
+      const show = all ? g.list : g.list.slice().sort(newest).slice(0, LIMIT);
+      return '<div class="sec-title"><h2>' + esc(g.s.name) + '</h2><span class="muted small">' + g.list.length + ' item' + (g.list.length > 1 ? "s" : "") + '</span></div><div class="grid">' + show.map((i) => card(i, access)).join("") + "</div>" +
+        (g.list.length > LIMIT && !words.length ? '<div style="text-align:center;margin:14px 0 4px"><button class="btn sm" type="button" data-sec="' + esc(g.s.name) + '">' + (all ? "Show fewer" : "See all " + g.list.length) + "</button></div>" : "");
+    }).join("");
+    lib.querySelectorAll("button[data-sec]").forEach((b) => (b.onclick = () => { const k = b.dataset.sec; if (openSecs.has(k)) openSecs.delete(k); else openSecs.add(k); draw(); }));
   }
   function chips(el, values, current, set) {
     el.innerHTML = values.map(([v, t]) => '<button class="chip" type="button" data-v="' + esc(v) + '" aria-pressed="' + (v === current) + '">' + esc(t) + "</button>").join("");
