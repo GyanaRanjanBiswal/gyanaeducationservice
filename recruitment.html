@@ -120,7 +120,7 @@
       // subject sections (e.g. Lab Assistant: Botany, Chemistry...), each with its own groups
       const subs = String(r.subjects || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
       const subOf = (i) => subs.find((x) => x.toLowerCase() === String(i.subject || "").trim().toLowerCase()) || "";
-      const subParts = subs.map((x, n) => ({ h: x, key: "s" + n, groups: (GES.SUBJECT_PARTS || []).map(([k, t]) => ({ t, list: mine.filter((i) => subOf(i) === x && GES.partOf(i) === k) })).filter((g) => g.list.length) }));
+      const subParts = subs.map((x, n) => ({ h: x, key: "s" + n, groups: (GES.SUBJECT_PARTS || []).map(([k, t]) => ({ t, list: mine.filter((i) => subOf(i) === x && GES.partOf(i) === k).sort((a, b) => String(a.title).localeCompare(String(b.title), "en", { numeric: true, sensitivity: "base" })) })).filter((g) => g.list.length) }));
       const general = subs.length ? mine.filter((i) => !subOf(i)) : mine;
       const parts = PT.map(([h, kinds], n) => ({ h: (subs.length ? "For all subjects: " : "") + h, key: "p" + n, list: general.filter((i) => kinds.includes(i.kind)) })).filter((p) => p.list.length);
       const others = recs.filter((x) => x.exam === r.exam && x.id !== r.id && (!grp || !crs || String(x.name).toLowerCase().startsWith(crs.toLowerCase() + " ")));
