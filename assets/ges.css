@@ -196,3 +196,7 @@ main.wrap.page .panel.rich,main.wrap.page .rich.panel{border-left:4px solid var(
 main.wrap.page > .panel:first-child{border-top:4px solid var(--gold)}
 .policy h2{color:var(--navy);border-left:4px solid var(--gold);padding-left:10px}
 :root[data-theme="dark"] .policy h2{color:#dbe6ff}
+
+/* Dec 29 fix: inner pages fill the phone width (wide tables no longer push text off the screen) */
+body > main.wrap{width:100%}
+.tbl-wrap{max-width:100%}
