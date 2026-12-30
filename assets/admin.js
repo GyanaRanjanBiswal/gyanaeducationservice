@@ -27,8 +27,9 @@
     if (item.subject && !all.some((x) => x.toLowerCase() === String(item.subject).toLowerCase())) all.push(item.subject);
     const part = item.subject_part || (GES.partOf ? GES.partOf(item) : "");
     return `<div class="row2"><div class="field"><label for="i-subj">Subject (optional)</label><select id="i-subj"><option value="">None (for all subjects)</option>${all.map((x) => `<option value="${esc(x)}" ${String(item.subject || "").toLowerCase() === x.toLowerCase() ? "selected" : ""}>${esc(x)}</option>`).join("")}</select><small class="muted">Shows this item in that subject's section on the recruitment pages you ticked. Add subjects in the Recruitments tab.</small></div>
-      <div class="field"><label for="i-part">Shows under (inside the subject)</label><select id="i-part"${item.subject_part ? ' data-touched="1"' : ""}>${(GES.SUBJECT_PARTS || []).map(([k, t]) => `<option value="${k}" ${k === part ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div></div>`;
+      <div class="field"><label for="i-part">Shows under (inside the subject)</label><select id="i-part"${item.subject_part ? ' data-touched="1"' : ""}>${(GES.SUBJECT_PARTS || []).map(([k, t]) => `<option value="${k}" ${k === part ? "selected" : ""}>${esc(t + (ALT_PART[k] ? " (college/PG: " + ALT_PART[k] + ")" : ""))}</option>`).join("")}</select><small class="muted">For +3 and CPET pages the names in brackets show instead.</small></div></div>`;
   }
+  const ALT_PART = { pyq_india: "PYQs / Previous year question papers", pyq_odisha: "Solved question papers", internal: "+3 and PG internal exam" };
   const recIds = (i) => [...new Set([].concat(i.recruitment_ids || [], i.recruitment_id ? [i.recruitment_id] : []))];
   function recChecks(current) {
     const cur = new Set(current || []);
