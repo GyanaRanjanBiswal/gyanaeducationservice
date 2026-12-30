@@ -28,6 +28,11 @@
 .rec-list a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);font-weight:600;text-decoration:none;min-height:44px}
 .rec-list a:hover,.rec-list a:focus-visible{border-color:var(--navy-2);background:var(--info-bg)}
 .rec-list a span{color:var(--gold)}
+.rec-box h3{font-size:17px;margin:16px 0 2px}
+.rec-list .soon{font-size:12px;font-weight:600;color:var(--muted);margin-left:auto;margin-right:6px}
+.col-grp{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.col-c{font-weight:700;margin:10px 0 0!important}
+.col-news{border:1px solid var(--line);border-radius:var(--r);padding:4px 12px;margin:8px 0 4px;background:var(--bg)}
 .rec-links{display:flex;flex-wrap:wrap;gap:8px}
 .hero{background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.2px) 0 0/22px 22px,linear-gradient(135deg,#0D2B5E 0%,#12366f 55%,#081c40 100%)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center}
@@ -184,14 +189,40 @@
 <script src="config.js"></script>
 <script src="assets/ges.js"></script>
 <script src="assets/exams.js"></script>
+<script src="assets/courses.js"></script>
 <script>
 {
   const { api, esc, card, updateHTML, KINDS } = GES;
-  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "", kindVals = []; const openSecs = new Set();
+  let items = [], sections = [], access = new Set(), recs = [], exam = "", kind = "", q = "", kindVals = [], allUps = [], site = {}; const openSecs = new Set();
+  // college, PG and PhD area: one button, all groups from assets/courses.js
+  const COURSES = window.GES_COURSES || {}, COLLEGE = window.GES_COLLEGE || null, CKEY = "__college";
+  const groupKeys = () => Object.keys(COURSES).filter((k) => COURSES[k].show !== false);
+  const colIds = () => new Set(recs.filter((r) => groupKeys().includes(r.exam)).map((r) => r.id));
+  const recOf = (i) => [].concat(i.recruitment_ids || [], i.recruitment_id ? [i.recruitment_id] : []);
+  const courseOf = (r, g) => ((COURSES[g] || {}).courses || []).find((c) => { const n = String(r.name || "").toLowerCase(), k = c.toLowerCase(); return n === k || n.startsWith(k + " "); }) || "";
+  function drawCollege(box) {
+    const ids = colIds(), t = GES.today();
+    const news = allUps.filter((u) => u.recruitment_id && ids.has(u.recruitment_id) && !(u.last_date && u.last_date < t)).slice(0, 4);
+    const has = (r) => items.some((i) => recOf(i).includes(r.id));
+    const link = (r, label) => '<a href="' + esc(GES.recUrl(r)) + '">' + esc(label) + (has(r) ? "" : ' <small class="soon">Coming soon</small>') + '<span aria-hidden="true">›</span></a>';
+    box.innerHTML = "<h2>" + esc(COLLEGE.title || COLLEGE.button) + "</h2>" + (COLLEGE.about ? "<p>" + esc(COLLEGE.about) + "</p>" : "") +
+      (news.length ? '<h3>Latest admission news</h3><div class="col-news">' + news.map((u) => updateHTML(u, false)).join("") + "</div>" : "") +
+      groupKeys().map((g) => {
+        const G = COURSES[g], rows = recs.filter((r) => r.exam === g);
+        const byC = (G.courses || []).map((c) => [c, rows.filter((r) => courseOf(r, g) === c)]).filter(([, l]) => l.length);
+        const loose = rows.filter((r) => !courseOf(r, g));
+        return '<div class="col-grp"><h3>' + esc(g) + "</h3>" + (G.name ? '<p class="muted small" style="margin:0 0 6px">' + esc(G.name) + "</p>" : "") +
+          (loose.length ? '<div class="rec-list">' + loose.map((r) => link(r, r.name)).join("") + "</div>" : "") +
+          byC.map(([c, l]) => '<p class="col-c">' + esc(c) + '</p><div class="rec-list">' + l.map((r) => link(r, String(r.name).slice(c.length).trim() || r.name)).join("") + "</div>").join("") +
+          (!rows.length ? '<p class="muted small">Pages for ' + esc(g) + " will be added here soon.</p>" : "") + "</div>";
+      }).join("") +
+      '<div class="rec-links"><a class="btn sm" href="updates.html">All updates</a><a class="btn sm" href="https://wa.me/' + esc(site.whatsapp || "") + '">Ask on WhatsApp</a></div>';
+  }
   const lib = document.getElementById("lib");
   function drawRec() {
     const box = document.getElementById("rec-box");
     if (!exam) { box.hidden = true; box.innerHTML = ""; return; }
+    if (exam === CKEY) { box.className = "panel rec-box"; box.hidden = false; drawCollege(box); return; }
     const info = (window.GES_EXAMS || {})[exam] || {};
     const list = recs.filter((r) => r.exam === exam);
     box.className = "panel rec-box"; box.hidden = false;
@@ -207,9 +238,10 @@
   function draw() {
     drawRec();
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const list = items.filter((i) => (!exam || (i.exams || []).includes(exam)) && (!kind || i.kind === kind) &&
+    const cids = exam === CKEY ? colIds() : null;
+    const list = items.filter((i) => (!exam || (cids ? recOf(i).some((id) => cids.has(id)) : (i.exams || []).includes(exam))) && (!kind || i.kind === kind) &&
       words.every((w) => (i.title + " " + i.description + " " + (i.exams || []).join(" ")).toLowerCase().includes(w)));
-    if (!list.length) { lib.innerHTML = '<div class="empty">Nothing matches yet. Try another exam or word.</div>'; return; }
+    if (!list.length) { lib.innerHTML = '<div class="empty">' + (cids && !words.length ? "Notes, practice sets and solved question papers will be added here soon." : "Nothing matches yet. Try another exam or word.") + "</div>"; return; }
     const groups = sections.map((s) => ({ s, list: list.filter((i) => i.section_id === s.id) })).filter((g) => g.list.length);
     const loose = list.filter((i) => !sections.some((s) => s.id === i.section_id));
     if (loose.length) groups.push({ s: { name: "More" }, list: loose });
@@ -253,8 +285,8 @@
     const track = el.querySelector(".tk-track"), btn = el.querySelector(".tk-btn"), view = el.querySelector(".tk-view");
     const speed = () => {
       const w = track.firstChild.getBoundingClientRect().width || 600;
-      const pace = window.innerWidth < 600 ? 55 : 70;            // pixels per second
-      track.style.setProperty("--tk-dur", Math.max(14, Math.round(w / pace)) + "s");
+      const pace = window.innerWidth < 600 ? 85 : 105;           // pixels per second
+      track.style.setProperty("--tk-dur", Math.max(10, Math.round(w / pace)) + "s");
       const many = w > view.clientWidth;                          // short news: no need to copy
       track.lastChild.style.display = many ? "" : "none";
       track.style.animationName = many ? "" : "none";
@@ -264,12 +296,12 @@
     btn.onclick = () => { const p = el.classList.toggle("paused"); btn.textContent = p ? "Play" : "Pause"; btn.setAttribute("aria-pressed", String(p)); };
   }
   (async () => {
-    const { site } = await GES.layout("home");
+    site = (await GES.layout("home")).site;
     document.getElementById("h-title").textContent = site.hero_title;
     document.getElementById("h-text").textContent = site.hero_text;
     document.getElementById("wa").href = "https://wa.me/" + encodeURIComponent(site.whatsapp);
     const tg = document.getElementById("tg"); if (site.telegram) tg.href = site.telegram; else tg.remove();
-    chips(document.getElementById("exam-chips"), [["", "All exams"]].concat((site.exams || []).map((e) => [e, e])), "", (v) => (exam = v));
+    chips(document.getElementById("exam-chips"), [["", "All exams"]].concat((site.exams || []).map((e) => [e, e])).concat(COLLEGE && groupKeys().length ? [[CKEY, COLLEGE.button]] : []), "", (v) => (exam = v));
     try {
       [items, sections, access, recs] = await Promise.all([api.listItems(false), api.listSections(), api.myAccess(), (api.listRecruitments ? api.listRecruitments(false) : Promise.resolve([])).catch(() => [])]);
       const kinds = [...new Set(items.map((i) => i.kind))];
@@ -277,9 +309,8 @@
       chips(document.getElementById("kind-tabs"), kindVals, "", (v) => (kind = v));
       draw();
     } catch (e) { lib.innerHTML = '<div class="msg bad">Could not load the library: ' + esc(e.message) + "</div>"; }
-    let allUps = [];
     try {
-      allUps = await api.listUpdates(false); const ups = allUps.slice(0, 6);
+      allUps = await api.listUpdates(false); if (exam === CKEY) drawRec(); const ups = allUps.slice(0, 6);
       document.getElementById("upd").innerHTML = ups.length ? ups.map((u) => updateHTML(u, false)).join("") : '<p class="muted">No updates yet.</p>';
     } catch (e) { document.getElementById("upd").innerHTML = '<p class="muted">Updates could not load.</p>'; }
     try { ticker(site, items, allUps); } catch (e) { document.getElementById("ticker").hidden = true; }
