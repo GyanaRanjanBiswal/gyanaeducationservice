@@ -538,7 +538,7 @@ function evalAll(){
 }
 function fmtDur(ms){const t=Math.round(ms/1000);return `${Math.floor(t/60)} min ${pad2(t%60)} s`;}
 function renderResult(){
-  const R=evalAll(), att=R.c+R.w, acc=att?Math.round(R.c/att*100):0, pct=Math.max(0,R.score)/QS.length;
+  const R=evalAll(), att=R.c+R.w, acc=att?Math.round(R.c/att*100):0, TM=QS.length*(Number(EXAM.plus)||1), pct=Math.max(0,R.score)/TM;
   const C=2*Math.PI*62;
   const sc=k=>{const p=R.per[k];return p.c*EXAM.plus-p.w*EXAM.minus;};
   const qualHTML="";
@@ -551,10 +551,10 @@ function renderResult(){
   app.innerHTML = `<div class="screen">${topbar(`Candidate: <b>${esc(S.name)}</b> &nbsp;|&nbsp; Roll No: ${esc(S.roll)}`)}
   <main class="result pad">
     <section class="rcard">
-      <div class="rhead"><h2>Score Card — ${EXAM.test}</h2><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Submitted: ${new Date(S.submittedAt).toLocaleString("en-IN")}</span><span class="ractions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("I scored "+fmt(R.score)+"/"+QS.length+" in the GES "+EXAM.title+" "+EXAM.test+" (CBT mock test). Try it: "+location.href.split("#")[0])}">Share score</a><button class="btn" id="print">Print / Save PDF</button><button class="btn" id="logout">Logout</button></span></span></div>
+      <div class="rhead"><h2>Score Card — ${EXAM.test}</h2><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="note">Submitted: ${new Date(S.submittedAt).toLocaleString("en-IN")}</span><span class="ractions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("I scored "+fmt(R.score)+"/"+fmt(TM)+" in the GES "+EXAM.title+" "+EXAM.test+" (CBT mock test). Try it: "+location.href.split("#")[0])}">Share score</a><button class="btn" id="print">Print / Save PDF</button><button class="btn" id="logout">Logout</button></span></span></div>
       <div class="score-row">
         <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#e3e6ea" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="#1167b1" stroke-width="14" stroke-dasharray="${C*pct} ${C}" stroke-linecap="butt"/></svg>
-          <div class="c"><div><b>${fmt(R.score)}</b><span>out of ${QS.length}</span></div></div></div>
+          <div class="c"><div><b>${fmt(R.score)}</b><span>out of ${fmt(TM)}</span></div></div></div>
         <div class="stats">
           <div class="stat ok"><div class="k">Correct</div><div class="v">${R.c}</div></div>
           <div class="stat bad"><div class="k">Wrong</div><div class="v">${R.w}</div></div>
@@ -570,7 +570,7 @@ function renderResult(){
       <div class="secbars">${bars}</div>
       <div class="pad" style="padding-bottom:16px"><div class="tbl-wrap"><table class="sumtbl"><thead><tr><th>Section</th><th>Questions</th><th>Attempted</th><th>Correct</th><th>Wrong</th><th>Not attempted</th><th>Score</th></tr></thead><tbody>${sec}</tbody></table></div></div>
       <div class="cta"><span>Want more mock tests, notes and PYQs? Browse the <a href="index.html#library"><b>Gyana Education Service library</b></a> or message us.</span>
-        <span class="ractions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/919776188019?text=${encodeURIComponent("Hello Sir, I took the GES "+EXAM.title+" "+EXAM.test+" and scored "+fmt(R.score)+"/"+QS.length+". I want more practice material.")}">Join on WhatsApp</a></span></div>
+        <span class="ractions"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/919776188019?text=${encodeURIComponent("Hello Sir, I took the GES "+EXAM.title+" "+EXAM.test+" and scored "+fmt(R.score)+"/"+fmt(TM)+". I want more practice material.")}">Join on WhatsApp</a></span></div>
     </section>
     <section class="rcard" id="sols">
       <div class="rhead"><h2>Solutions &amp; Explanations</h2><button class="btn" id="retake">Retake Test</button></div>
