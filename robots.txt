@@ -4,3 +4,4 @@ Disallow: /my.html
 Allow: /
 
 Sitemap: https://gyanaeducationservice.co.in/sitemap.xml
+
