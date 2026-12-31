@@ -285,7 +285,7 @@
     const track = el.querySelector(".tk-track"), btn = el.querySelector(".tk-btn"), view = el.querySelector(".tk-view");
     const speed = () => {
       const w = track.firstChild.getBoundingClientRect().width || 600;
-      const pace = window.innerWidth < 600 ? 85 : 105;           // pixels per second
+      const pace = window.innerWidth < 600 ? 170 : 210;           // pixels per second
       track.style.setProperty("--tk-dur", Math.max(10, Math.round(w / pace)) + "s");
       const many = w > view.clientWidth;                          // short news: no need to copy
       track.lastChild.style.display = many ? "" : "none";
