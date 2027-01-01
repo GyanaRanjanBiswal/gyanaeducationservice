@@ -26,6 +26,14 @@
   const { api, esc, updateHTML, CATS } = GES;
   let all = [], cat = (location.hash || "").slice(1);
   function draw() {
+    const one = new URLSearchParams(location.search).get("u");
+    const hit = one ? all.find((u) => String(u.id) === one) : null;
+    if (hit) {
+      document.title = hit.title + " · Gyana Education Service";
+      document.getElementById("cats").innerHTML = "";
+      document.getElementById("list").innerHTML = updateHTML(hit, true) + '<p><a class="btn sm" href="updates.html">See all updates</a></p>';
+      return;
+    }
     const list = all.filter((u) => !cat || u.category === cat);
     document.getElementById("list").innerHTML = list.length ? list.map((u) => updateHTML(u, true)).join("") : '<div class="empty">No updates in this group yet.</div>';
     document.getElementById("cats").innerHTML = [["", "All"]].concat(Object.entries(CATS)).map(([v, t]) => '<button class="chip" data-v="' + v + '" aria-pressed="' + (v === cat) + '">' + esc(t) + "</button>").join("");
