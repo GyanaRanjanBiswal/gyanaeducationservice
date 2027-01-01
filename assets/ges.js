@@ -559,8 +559,9 @@
     const cls = { upcoming: "gold", ongoing: "ok", admit: "", result: "", news: "" }[u.category] || "";
     return `<article class="${full ? "upd-full" : "upd"} c-${esc(u.category || "news")}">
       <div class="tags"><span class="tag ${cls}">${esc(CATS[u.category] || "News")}</span>${u.pinned ? `<span class="tag gold">Important</span>` : ""}${u.last_date ? `<span class="tag ${closed ? "bad" : ""}">${closed ? "Closed" : "Last date " + esc(fmtDate(u.last_date))}</span>` : ""}${!u.published ? `<span class="tag bad">Hidden</span>` : ""}</div>
-      <h3>${esc(u.title)}</h3>
+      <h3>${!full && u.id ? `<a href="updates.html?u=${encodeURIComponent(u.id)}">${esc(u.title)}</a>` : esc(u.title)}</h3>
       <div class="meta">Posted ${esc(fmtDate(u.post_date))}</div>
+      ${!full && u.id && (u.body || u.link) ? `<a class="more" href="updates.html?u=${encodeURIComponent(u.id)}" style="font-weight:600;font-size:14px">Read full details &rarr;</a>` : ""}
       ${full && u.body ? `<div class="body">${esc(u.body)}</div>` : ""}
       ${full && u.link && /^https?:\/\//i.test(u.link) ? `<a class="btn sm" href="${esc(u.link)}" rel="noopener">Official notice</a>` : ""}</article>`;
   }
