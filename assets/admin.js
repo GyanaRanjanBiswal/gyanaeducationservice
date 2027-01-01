@@ -5,7 +5,7 @@
   const main = $("#main");
   let site, sections = [], items = [], recs = [], recsOK = false, multiOK = false, detailsOK = false, sylOK = false, cutOK = false, subjOK = false, tab = (location.hash || "#items").slice(1);
 
-  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["visitors", "Visitors"], ["settings", "Site settings"]];
+  const TABS = [["items", "Notes & tests"], ["sections", "Sections"], ["recruitments", "Recruitments"], ["updates", "Recruitment updates"], ["students", "Students & payments"], ["results", "Mock results"], ["visitors", "Visitors"], ["settings", "Site settings"]];
   function shell(inner) {
     main.innerHTML = `<h1>Admin</h1><div class="adm-tabs">${TABS.map(([k, t]) => `<button class="chip" style="color:var(--fg);border-color:var(--line)" data-tab="${k}" aria-pressed="${k === tab}">${t}</button>`).join("")}</div><div id="pane">${inner || ""}</div>`;
     main.querySelector(".adm-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; history.replaceState(null, "", "#" + tab); render(); } };
@@ -460,6 +460,48 @@
     };
   }
 
+  // ---------------- Mock results (rank lists) ----------------
+  let resDB = null;
+  function resClient() {
+    if (resDB) return resDB;
+    const C = window.GES_CONFIG || {};
+    if (!window.supabase || !C.SUPABASE_URL) return null;
+    resDB = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+    return resDB;
+  }
+  const durTxt = (s) => Math.floor((+s || 0) / 60) + " min " + String((+s || 0) % 60).padStart(2, "0") + " s";
+  async function resultsPane(itemId) {
+    const db = resClient();
+    if (!db) { pane().innerHTML = '<div class="msg bad">Results work only on the live website.</div>'; return; }
+    const mocks = items.filter((i) => i.kind === "mock");
+    if (!itemId) {
+      const r = await db.from("mock_results").select("item_id");
+      if (r.error) { pane().innerHTML = '<section class="panel"><h2 style="font-size:19px">Mock results</h2><p>Results are not switched on yet. Run the mock results step in Supabase (SQL Editor) once, then open this tab again.</p></section>'; return; }
+      const cnt = {}; (r.data || []).forEach((x) => { cnt[x.item_id] = (cnt[x.item_id] || 0) + 1; });
+      const list = mocks.slice().sort((a, b) => (cnt[b.id] || 0) - (cnt[a.id] || 0) || String(a.title).localeCompare(String(b.title)));
+      const total = (r.data || []).length;
+      pane().innerHTML = `<section class="panel"><h2 style="font-size:19px;margin-top:0">Mock results</h2>
+        <p class="muted">Each test has its own rank list. Only a student's first attempt counts. Total tests taken: <b>${total}</b></p>
+        ${list.length ? `<div class="list">${list.map((i) => `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><span>${esc(i.title)}</span><span style="display:flex;gap:10px;align-items:center;white-space:nowrap"><b>${cnt[i.id] || 0}</b><span class="muted small">students</span><button class="btn sm" data-res="${esc(i.id)}">See rank list</button></span></div>`).join("")}</div>` : '<p class="muted">No mock tests added yet.</p>'}</section>`;
+      pane().querySelectorAll("[data-res]").forEach((b) => (b.onclick = () => resultsPane(b.dataset.res)));
+      return;
+    }
+    const item = mocks.find((i) => i.id === itemId) || { title: "Mock test" };
+    const r = await db.from("mock_results").select("*").eq("item_id", itemId).order("score", { ascending: false }).order("time_taken", { ascending: true });
+    if (r.error) { pane().innerHTML = '<div class="msg bad">' + esc(r.error.message) + "</div>"; return; }
+    const rows = r.data || [];
+    const ids = [...new Set(rows.map((x) => x.user_id))];
+    const prof = {};
+    if (ids.length) { const p = await db.from("profiles").select("id,email,full_name,phone").in("id", ids); (p.data || []).forEach((x) => { prof[x.id] = x; }); }
+    let rk = 0, prev = null;
+    const body = rows.map((x, n) => { const key = x.score + "|" + x.time_taken; if (key !== prev) { rk = n + 1; prev = key; } const pf = prof[x.user_id] || {};
+      return `<tr><td><b>${rk}</b></td><td>${esc(x.name || pf.full_name || "Candidate")}</td><td class="small">${esc(pf.email || "")}${pf.phone ? "<br>" + esc(pf.phone) : ""}</td><td><b>${+x.score}</b></td><td>${x.correct}</td><td>${x.wrong}</td><td>${durTxt(x.time_taken)}</td><td class="small">${esc(new Date(x.submitted_at).toLocaleString("en-IN"))}</td></tr>`; }).join("");
+    pane().innerHTML = `<section class="panel"><p class="small"><a href="#results" id="res-back">← All tests</a></p><style>#pane .tbl th,#pane .tbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}</style><h2 style="font-size:19px">${esc(item.title)}</h2>
+      <p class="muted"><b>${rows.length}</b> students took this test. Same marks: less time comes first.</p>
+      ${rows.length ? `<div style="overflow-x:auto"><table class="tbl" style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr style="text-align:left"><th>Rank</th><th>Name</th><th>Contact</th><th>Score</th><th>Right</th><th>Wrong</th><th>Time</th><th>Date</th></tr></thead><tbody>${body}</tbody></table></div>` : '<p class="muted">No student has taken this test yet.</p>'}</section>`;
+    pane().querySelector("#res-back").onclick = (e) => { e.preventDefault(); resultsPane(); };
+  }
+
   // ---------------- Visitors ----------------
   async function visitorsPane(days) {
     days = days || 30;
@@ -532,6 +574,7 @@
       else if (tab === "updates") await updatesPane();
       else if (tab === "students") await studentsPane();
       else if (tab === "visitors") await visitorsPane();
+      else if (tab === "results") await resultsPane();
       else settingsPane();
     } catch (e) { pane().innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
   }
