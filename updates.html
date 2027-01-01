@@ -35,7 +35,7 @@
       return;
     }
     const list = all.filter((u) => !cat || u.category === cat);
-    document.getElementById("list").innerHTML = list.length ? list.map((u) => updateHTML(u, true)).join("") : '<div class="empty">No updates in this group yet.</div>';
+    document.getElementById("list").innerHTML = list.length ? '<div class="panel">' + list.map((u) => updateHTML(u, false)).join("") + "</div>" : '<div class="empty">No updates in this group yet.</div>';
     document.getElementById("cats").innerHTML = [["", "All"]].concat(Object.entries(CATS)).map(([v, t]) => '<button class="chip" data-v="' + v + '" aria-pressed="' + (v === cat) + '">' + esc(t) + "</button>").join("");
   }
   document.getElementById("cats").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { cat = b.dataset.v; draw(); } };
