@@ -273,6 +273,10 @@ button:focus-visible,input:focus-visible,label:focus-within{outline:2px solid va
     const item = id ? await GES.api.getItem(id) : null;
     if (!item || item.kind !== "mock") return box('<h2>Test not found</h2><p><a href="index.html#library">Go to the library</a></p>');
     const me = await GES.api.getUser();
+    if (!me) {
+      const st = await GES.api.getSettings().catch(() => ({}));
+      if (st && st.free_needs_login) { box('<h2>' + GES.esc(item.title) + '</h2><p>Please log in or create a free account to take this test and see your rank.</p><p><button id="lgn" style="padding:10px 18px;font:inherit;background:#1167b1;color:#fff;border:0;border-radius:6px">Log in to start</button></p>'); document.getElementById("lgn").onclick = () => GES.goLogin(); return; }
+    }
     const m = await GES.api.getMock(id);
     if (!m) return box('<h2>' + GES.esc(item.title) + '</h2><p>' + (me ? "Please buy this test to start it." : "Please log in and buy this test to start it.") + '</p><p><a href="item.html#' + GES.esc(id) + '">Go to the test page</a></p>');
     const exam = Object.assign({ org: "GYANA EDUCATION SERVICE", title: item.title, test: "Mock Test", minutes: 60, plus: 1, minus: 0 }, m.exam || {});
